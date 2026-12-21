@@ -29,8 +29,10 @@ model Shop {
   language        String       @default("hi")   // en | hi | regional
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
-  members         ShopMember[]
-  auditLogs       AuditLog[]
+  members           ShopMember[]
+  auditLogs         AuditLog[]
+  productCategories ProductCategory[]
+  products          Product[]
 }
 
 model ShopMember {
@@ -62,4 +64,45 @@ model AuditLog {
 
   @@index([shopId, createdAt])
   @@index([actorUserId])
+}
+
+model ProductCategory {
+  id        String    @id @default(cuid())
+  shopId    String
+  name      String
+  createdAt DateTime  @default(now())
+  shop      Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  products  Product[]
+
+  @@unique([shopId, name])
+  @@index([shopId])
+}
+
+model Product {
+  id                 String           @id @default(cuid())
+  shopId             String
+  categoryId         String?
+  categoryName       String           @default("General")
+  name               String
+  sku                String
+  barcode            String?
+  unit               String           @default("pcs")
+  purchasePricePaise BigInt           @default(0)
+  sellingPricePaise  BigInt
+  gstRatePercent     Int              @default(0)
+  hsnCode            String?
+  taxInclusive       Boolean          @default(true)
+  openingStockMilli  BigInt           @default(0)
+  currentStockMilli  BigInt           @default(0)
+  minStockMilli      BigInt           @default(0)
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  shop               Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category           ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@unique([shopId, sku])
+  @@unique([shopId, barcode])
+  @@index([shopId, name])
+  @@index([shopId, categoryName])
 }
