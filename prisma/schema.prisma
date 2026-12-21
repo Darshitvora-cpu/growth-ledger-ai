@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  fullName     String
+  mobile       String       @unique
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  memberships  ShopMember[]
+  auditLogs    AuditLog[]
+}
+
+model Shop {
+  id              String       @id @default(cuid())
+  name            String
+  category        String       @default("Grocery & Kirana")
+  state           String
+  gstin           String?
+  costingMethod   String       @default("FIFO") // FIFO | WEIGHTED_AVERAGE
+  language        String       @default("hi")   // en | hi | regional
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  members         ShopMember[]
+  auditLogs       AuditLog[]
+}
+
+model ShopMember {
+  id        String   @id @default(cuid())
+  shopId    String
+  userId    String
+  role      String   // OWNER | MANAGER | CASHIER | INVENTORY_STAFF | ACCOUNTANT
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, userId])
+  @@index([userId])
+  @@index([shopId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  shopId      String?
+  actorUserId String
+  action      String
+  entityType  String
+  entityId    String?
+  detailsJson String
+  createdAt   DateTime @default(now())
+  shop        Shop?    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  actorUser   User     @relation(fields: [actorUserId], references: [id])
+
+  @@index([shopId, createdAt])
+  @@index([actorUserId])
+}
