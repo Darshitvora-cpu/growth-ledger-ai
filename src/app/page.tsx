@@ -6,6 +6,7 @@ import { getRoleDescription, hasPermission, SHOP_ROLES } from '@/lib/permissions
 import ProductCatalogueSection from '@/components/ProductCatalogueSection';
 import PartiesAndLedgerSection from '@/components/PartiesAndLedgerSection';
 import PurchasesSection from '@/components/PurchasesSection';
+import SalesPosSection from '@/components/SalesPosSection';
 
 interface UserDto {
   id: string;
@@ -520,9 +521,16 @@ export default function HomePage() {
           onAuditRefresh={loadState}
         />
 
+        <SalesPosSection
+          shopId={shop.id}
+          shopState={shop.state}
+          role={role}
+          onAuditRefresh={loadState}
+        />
+
         <section className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Milestone 3A complete (Purchases, Input GST 1300, Landed Cost Lots &amp; Purchase Returns). Pending approval for Sales/POS.</span>
+          <span>Milestone 3B complete (Sales / POS, Barcode Lookup, Output GST 2100, COGS 5001 &amp; Sales Returns). Pending approval for next milestone.</span>
         </section>
       </main>
     </div>

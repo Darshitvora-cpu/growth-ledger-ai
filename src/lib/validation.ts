@@ -273,3 +273,55 @@ export const createPurchaseReturnSchema = z.object({
     )
     .min(1, 'Select at least one item to return.'),
 });
+
+export const SALE_PAYMENT_METHODS = [
+  'CASH',
+  'UPI',
+  'CARD',
+  'CREDIT',
+  'SPLIT',
+  'PARTIAL',
+] as const;
+export const SALES_RETURN_SETTLEMENTS = ['CASH', 'BANK', 'CREDIT_ADJUSTMENT'] as const;
+
+export const saleItemInputSchema = z.object({
+  productId: z.string().trim().min(1, 'Select a product.'),
+  quantity: qtySchema.refine((v) => !/^0+(\.0+)?$/.test(v), 'Quantity must be greater than zero.'),
+  unitPrice: moneySchema
+    .refine((v) => !/^0+(\.0+)?$/.test(v), 'Selling price must be greater than zero.')
+    .optional(),
+  discountAmount: moneySchema.optional().default('0'),
+});
+
+export const createSaleSchema = z.object({
+  customerId: z.string().trim().optional().nullable(),
+  customerName: z.string().trim().max(120).optional().default(''),
+  customerMobile: optionalMobileSchema.optional(),
+  placeOfSupply: z.string().trim().max(80).optional().default(''),
+  invoiceDate: optionalDateSchema,
+  isTaxInclusive: z.boolean().default(true),
+  paymentMethod: z.enum(SALE_PAYMENT_METHODS).default('CASH'),
+  cashPaid: moneySchema.optional().default('0'),
+  bankPaid: moneySchema.optional().default('0'),
+  idempotencyKey: z.string().trim().max(120).optional(),
+  notes: z.string().trim().max(400).optional().default(''),
+  items: z.array(saleItemInputSchema).min(1, 'Add at least one item to the invoice.'),
+});
+
+export const createSalesReturnSchema = z.object({
+  returnDate: optionalDateSchema,
+  settlementMethod: z.enum(SALES_RETURN_SETTLEMENTS).default('CASH'),
+  reason: z.string().trim().min(3, 'Enter a reason for the sales return.').max(300),
+  idempotencyKey: z.string().trim().max(120).optional(),
+  items: z
+    .array(
+      z.object({
+        salesInvoiceItemId: z.string().trim().min(1, 'Select an invoice line item.'),
+        quantity: qtySchema.refine(
+          (v) => !/^0+(\.0+)?$/.test(v),
+          'Return quantity must be greater than zero.'
+        ),
+      })
+    )
+    .min(1, 'Select at least one item to return.'),
+});
