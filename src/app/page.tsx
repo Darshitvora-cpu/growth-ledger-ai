@@ -5,6 +5,7 @@ import { Store, ShieldCheck, Users, LogOut, UserPlus, Mic, Sparkles } from 'luci
 import { getRoleDescription, hasPermission, SHOP_ROLES } from '@/lib/permissions';
 import ProductCatalogueSection from '@/components/ProductCatalogueSection';
 import PartiesAndLedgerSection from '@/components/PartiesAndLedgerSection';
+import PurchasesSection from '@/components/PurchasesSection';
 
 interface UserDto {
   id: string;
@@ -512,9 +513,16 @@ export default function HomePage() {
 
         <PartiesAndLedgerSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
 
+        <PurchasesSection
+          shopId={shop.id}
+          shopState={shop.state}
+          role={role}
+          onAuditRefresh={loadState}
+        />
+
         <section className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Milestone 2B complete (Customers, Suppliers &amp; Ledgers). Pending approval for Milestone 2C (Inventory Movements &amp; FIFO/Weighted Average).</span>
+          <span>Milestone 3A complete (Purchases, Input GST 1300, Landed Cost Lots &amp; Purchase Returns). Pending approval for Sales/POS.</span>
         </section>
       </main>
     </div>

@@ -206,3 +206,70 @@ export const updatePartySchema = z
       ),
     'Select Receivable (To Receive) or Payable (To Pay) for a non-zero opening balance.'
   );
+
+export const PURCHASE_PAYMENT_METHODS = ['CASH', 'BANK', 'CREDIT', 'PARTIAL'] as const;
+export const PURCHASE_RETURN_SETTLEMENTS = ['PAYABLE_ADJUSTMENT', 'CASH', 'BANK'] as const;
+
+export const purchaseItemInputSchema = z.object({
+  productId: z.string().trim().min(1, 'Select a product.'),
+  quantity: qtySchema.refine((v) => !/^0+(\.0+)?$/.test(v), 'Quantity must be greater than zero.'),
+  unitCostExGst: moneySchema.refine(
+    (v) => !/^0+(\.0+)?$/.test(v),
+    'Unit purchase price must be greater than zero.'
+  ),
+  batchNumber: z.string().trim().max(60).optional().default(''),
+  expiryDate: optionalDateSchema,
+});
+
+export const createPurchaseSchema = z.object({
+  supplierId: z.string().trim().optional().nullable(),
+  supplierName: z.string().trim().max(120).optional().default(''),
+  supplierInvoiceNo: z
+    .string()
+    .trim()
+    .min(1, 'Supplier invoice number is required.')
+    .max(80),
+  billDate: optionalDateSchema,
+  placeOfSupply: z.string().trim().max(80).optional().default(''),
+  additionalCost: moneySchema.optional().default('0'),
+  paymentMethod: z.enum(PURCHASE_PAYMENT_METHODS).default('CREDIT'),
+  cashPaid: moneySchema.optional().default('0'),
+  bankPaid: moneySchema.optional().default('0'),
+  idempotencyKey: z.string().trim().max(120).optional(),
+  notes: z.string().trim().max(400).optional().default(''),
+  items: z.array(purchaseItemInputSchema).min(1, 'Add at least one product line item.'),
+});
+
+export const updatePurchaseSchema = z.object({
+  notes: z.string().trim().max(400).optional(),
+  reason: z.string().trim().max(300).optional(),
+  // Optional full financial replacement (triggers atomic reversal + repost when unconsumed/unreturned)
+  supplierId: z.string().trim().optional().nullable(),
+  supplierName: z.string().trim().max(120).optional(),
+  supplierInvoiceNo: z.string().trim().min(1).max(80).optional(),
+  billDate: optionalDateSchema.optional(),
+  placeOfSupply: z.string().trim().max(80).optional(),
+  additionalCost: moneySchema.optional(),
+  paymentMethod: z.enum(PURCHASE_PAYMENT_METHODS).optional(),
+  cashPaid: moneySchema.optional(),
+  bankPaid: moneySchema.optional(),
+  items: z.array(purchaseItemInputSchema).min(1).optional(),
+});
+
+export const createPurchaseReturnSchema = z.object({
+  returnDate: optionalDateSchema,
+  settlementMethod: z.enum(PURCHASE_RETURN_SETTLEMENTS).default('PAYABLE_ADJUSTMENT'),
+  reason: z.string().trim().min(3, 'Enter a reason for the purchase return.').max(300),
+  idempotencyKey: z.string().trim().max(120).optional(),
+  items: z
+    .array(
+      z.object({
+        purchaseBillItemId: z.string().trim().min(1, 'Select a purchase line item.'),
+        quantity: qtySchema.refine(
+          (v) => !/^0+(\.0+)?$/.test(v),
+          'Return quantity must be greater than zero.'
+        ),
+      })
+    )
+    .min(1, 'Select at least one item to return.'),
+});
