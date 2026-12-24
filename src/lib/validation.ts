@@ -385,3 +385,9 @@ export const createPartyPaymentSchema = z.object({
 export const reverseVoucherSchema = z.object({
   reason: z.string().trim().min(3, 'Enter a reason for reversal.').max(300),
 });
+
+export const assistantQuerySchema = z.object({
+  message: z.string().trim().min(1, 'Enter or speak a business command.').max(500),
+  language: z.string().trim().min(2).max(10).optional(),
+  inputMode: z.enum(['TEXT', 'VOICE']).default('TEXT'),
+});

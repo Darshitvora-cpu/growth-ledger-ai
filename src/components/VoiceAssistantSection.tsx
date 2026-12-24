@@ -1,0 +1,380 @@
+'use client';
+
+import React, { useRef, useState } from 'react';
+import {
+  Bot,
+  CheckCircle2,
+  Mic,
+  MicOff,
+  Send,
+  ShieldCheck,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { VOICE_LANGUAGES } from '@/lib/assistant/languages';
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+declare global {
+  interface Window {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  }
+}
+
+interface Turn {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  agentBadge?: string;
+  groundedFacts?: Array<{ label: string; value: string }>;
+  draft?: { id: string; actionKind: string; summary: string; expiresAt: string } | null;
+  draftState?: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+}
+
+const SAMPLE_PROMPTS = [
+  'Aaj 10 packet Maggi bechi',
+  'Ramesh se 20 box purchase kiye',
+  'Aaj ₹500 electricity bill pay kiya',
+  'Amit se ₹2,000 payment receive hua',
+  'Maggi ka kitna stock bacha hai?',
+  'Mera aaj ka gross profit aur net profit kitna hai?',
+  'Kaunse products out of stock hain?',
+];
+
+export default function VoiceAssistantSection({
+  defaultLanguage,
+  onDataChanged,
+}: {
+  defaultLanguage: string;
+  onDataChanged?: () => void;
+}) {
+  const initialLang =
+    defaultLanguage === 'gu' || defaultLanguage === 'en' ? defaultLanguage : 'hi';
+  const [lang, setLang] = useState<'hi' | 'gu' | 'en'>(initialLang);
+  const [input, setInput] = useState('');
+  const [inputMode, setInputMode] = useState<'TEXT' | 'VOICE'>('TEXT');
+  const [listening, setListening] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [voiceNote, setVoiceNote] = useState('');
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+
+  const [turns, setTurns] = useState<Turn[]>([
+    {
+      id: 'welcome',
+      role: 'assistant',
+      agentBadge: 'BIZ-01 • Single-Model Router',
+      text: 'Namaste! Speak or type in Hindi/Hinglish, Gujarati/Gujlish, or English. Every number comes from your real books, and nothing posts until you confirm.',
+    },
+  ]);
+
+  const activeLangMeta = VOICE_LANGUAGES.find((l) => l.code === lang) ?? VOICE_LANGUAGES[0];
+
+  function speakText(text: string, bcp47: string) {
+    if (!speakReplies || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = bcp47;
+    window.speechSynthesis.speak(u);
+  }
+
+  async function sendQuery(rawText: string, modeOverride?: 'TEXT' | 'VOICE') {
+    const message = rawText.trim();
+    if (!message || busy) return;
+    setInput('');
+    setVoiceNote('');
+    setBusy(true);
+    setTurns((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: message }]);
+
+    try {
+      const res = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message,
+          language: lang,
+          inputMode: modeOverride ?? inputMode,
+        }),
+      });
+      const data = await res.json();
+      const replyText = data.answer || data.error || 'Could not process command.';
+      setTurns((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          agentBadge: data.agentId ? `${data.agentId} • ${data.agentName}` : undefined,
+          text: replyText,
+          groundedFacts: data.groundedFacts ?? [],
+          draft: data.requiresConfirmation && data.draft ? data.draft : null,
+          draftState: data.requiresConfirmation && data.draft ? 'PENDING' : undefined,
+        },
+      ]);
+      speakText(data.spokenSummary || replyText, data.bcp47 || activeLangMeta.bcp47);
+    } finally {
+      setBusy(false);
+      setInputMode('TEXT');
+    }
+  }
+
+  async function handleConfirm(turnId: string, draftId: string) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/assistant/drafts/${draftId}/confirm`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        setTurns((prev) =>
+          prev.map((t) => (t.id === turnId ? { ...t, draftState: 'CONFIRMED' } : t))
+        );
+        const msg = `Confirmed & Posted: ${data.message}`;
+        setTurns((prev) => [
+          ...prev,
+          { id: `c-${Date.now()}`, role: 'assistant', agentBadge: 'Committed', text: msg },
+        ]);
+        speakText(data.message, activeLangMeta.bcp47);
+        onDataChanged?.();
+      } else {
+        setTurns((prev) => [
+          ...prev,
+          {
+            id: `e-${Date.now()}`,
+            role: 'assistant',
+            text: `Could not post: ${data.error || 'Unknown error.'}`,
+          },
+        ]);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCancel(turnId: string, draftId: string) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/assistant/drafts/${draftId}/cancel`, { method: 'POST' });
+      if (res.ok) {
+        setTurns((prev) =>
+          prev.map((t) => (t.id === turnId ? { ...t, draftState: 'CANCELLED' } : t))
+        );
+        setTurns((prev) => [
+          ...prev,
+          { id: `x-${Date.now()}`, role: 'assistant', text: 'Draft cancelled. Nothing was posted.' },
+        ]);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function toggleVoice() {
+    setVoiceNote('');
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setVoiceNote(
+        'Browser Speech-to-Text is unavailable here (supported in Chrome/Edge). Please type your command below.'
+      );
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = activeLangMeta.bcp47;
+    rec.interimResults = false;
+    rec.onresult = (e) => {
+      const transcript = e.results?.[0]?.[0]?.transcript ?? '';
+      if (transcript) {
+        // Edit-before-send safety: populate input so shopkeeper can verify numbers/names!
+        setInput(transcript);
+        setInputMode('VOICE');
+        setVoiceNote('Transcript captured. Review the text below and tap Send.');
+      }
+    };
+    rec.onerror = () => {
+      setListening(false);
+      setVoiceNote('Could not capture audio. Check mic permission or type below.');
+    };
+    rec.onend = () => setListening(false);
+    recognitionRef.current = rec;
+    setListening(true);
+    rec.start();
+  }
+
+  return (
+    <section className="bg-white border border-blue-200 rounded-xl p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+            <Bot className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold">Growth Ledger AI Voice Assistant</h2>
+            <p className="text-[11px] text-slate-500">
+              13 business-agent roles • 1 shared model • Live verified books
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <select
+            aria-label="Assistant Language"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as 'hi' | 'gu' | 'en')}
+            className="border border-slate-300 rounded-lg px-2 py-1.5 bg-white"
+          >
+            <option value="hi">Hindi / Hinglish</option>
+            <option value="gu">Gujarati / Gujlish</option>
+            <option value="en">English</option>
+          </select>
+          <label className="inline-flex items-center gap-1 cursor-pointer text-[11px] font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={speakReplies}
+              onChange={(e) => setSpeakReplies(e.target.checked)}
+            />
+            <Volume2 className="w-3.5 h-3.5" />
+            <span>Speak</span>
+          </label>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5 text-[11px] text-slate-600">
+        <ShieldCheck className="w-3.5 h-3.5 text-green-600 shrink-0" />
+        <span>Zero AI arithmetic • Explicit confirmation required before posting</span>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {SAMPLE_PROMPTS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            disabled={busy}
+            onClick={() => sendQuery(p, 'TEXT')}
+            className="px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-[11px] font-medium hover:border-blue-400 hover:bg-blue-50 disabled:opacity-50"
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+
+      {/* Conversation feed */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-2.5 max-h-[360px] overflow-y-auto">
+        {turns.map((turn) => (
+          <div
+            key={turn.id}
+            className={`p-2.5 rounded-lg text-xs flex flex-col gap-1.5 ${
+              turn.role === 'user'
+                ? 'self-end max-w-[85%] bg-blue-600 text-white'
+                : 'self-start max-w-[92%] bg-white border border-slate-200 text-slate-900'
+            }`}
+          >
+            {turn.agentBadge && (
+              <span className="text-[10px] font-mono font-semibold text-blue-700">
+                {turn.agentBadge}
+              </span>
+            )}
+            <p>{turn.text}</p>
+
+            {turn.groundedFacts && turn.groundedFacts.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
+                {turn.groundedFacts.map((f) => (
+                  <div key={f.label} className="p-1.5 rounded bg-slate-50 border border-slate-200">
+                    <p className="text-[10px] text-slate-500">{f.label}</p>
+                    <p className="font-bold tabular-nums">{f.value}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {turn.draft && (
+              <div className="mt-1 p-2.5 rounded-lg border border-amber-300 bg-amber-50 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-amber-950">{turn.draft.summary}</span>
+                {turn.draftState === 'CONFIRMED' ? (
+                  <span className="px-2.5 py-1 rounded bg-green-600 text-white font-semibold inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Posted
+                  </span>
+                ) : turn.draftState === 'CANCELLED' ? (
+                  <span className="px-2.5 py-1 rounded bg-slate-300 text-slate-800 font-semibold inline-flex items-center gap-1">
+                    <XCircle className="w-3.5 h-3.5" />
+                    Cancelled
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleCancel(turn.id, turn.draft!.id)}
+                      className="px-2.5 py-1.5 rounded border border-slate-300 bg-white font-semibold text-slate-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleConfirm(turn.id, turn.draft!.id)}
+                      className="px-3 py-1.5 rounded bg-green-600 text-white font-semibold hover:bg-green-700 disabled:opacity-60"
+                    >
+                      Confirm &amp; Post
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {voiceNote && <p className="text-[11px] text-amber-800">{voiceNote}</p>}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          sendQuery(input);
+        }}
+        className="flex gap-2"
+      >
+        <button
+          type="button"
+          onClick={toggleVoice}
+          aria-label="Tap to Speak"
+          className={`px-3 py-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 min-h-[44px] ${
+            listening
+              ? 'border-red-500 bg-red-50 text-red-700 animate-pulse'
+              : 'border-slate-300 bg-white text-slate-800 hover:border-blue-400'
+          }`}
+        >
+          {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          <span className="hidden sm:inline">{listening ? 'Stop' : 'Speak'}</span>
+        </button>
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Speak or type a command (e.g. Aaj 10 packet Maggi bechi)..."
+          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs min-h-[44px]"
+        />
+        <button
+          type="submit"
+          disabled={busy || !input.trim()}
+          className="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 min-h-[44px] disabled:opacity-50"
+        >
+          <Send className="w-3.5 h-3.5" />
+          <span>Send</span>
+        </button>
+      </form>
+    </section>
+  );
+}

@@ -48,6 +48,7 @@ model Shop {
   expenseCategories   ExpenseCategory[]
   expenses            Expense[]
   partyPayments       PartyPayment[]
+  assistantDrafts     AssistantDraft[]
 }
 
 model ShopMember {
@@ -639,4 +640,32 @@ model PaymentAllocation {
   @@index([shopId, salesInvoiceId])
   @@index([shopId, purchaseBillId])
   @@index([paymentId])
+}
+
+model AssistantDraft {
+  id               String    @id @default(cuid())
+  shopId           String
+  createdByUserId  String
+  agentId          String    // BIZ-02 .. BIZ-13
+  intent           String    // CREATE_SALE | CREATE_PURCHASE | CREATE_EXPENSE | CREATE_PAYMENT | ...
+  actionKind       String    // CREATE_SALE | CREATE_PURCHASE | CREATE_EXPENSE | CREATE_PAYMENT | CREATE_CUSTOMER | CREATE_SUPPLIER | WHATSAPP_DRAFT
+  language         String    @default("hi")
+  sourceMessage    String
+  summaryText      String
+  payloadJson      String
+  status           String    @default("PENDING") // PENDING | CONFIRMED | CANCELLED | EXPIRED
+  idempotencyKey   String
+  resultEntityType String?
+  resultEntityId   String?
+  resultMessage    String?
+  confirmedAt      DateTime?
+  cancelledAt      DateTime?
+  expiresAt        DateTime
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  shop             Shop      @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, status, createdAt])
+  @@index([shopId, createdByUserId])
 }

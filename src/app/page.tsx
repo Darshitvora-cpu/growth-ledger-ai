@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Store, ShieldCheck, Users, LogOut, UserPlus, Mic, Sparkles } from 'lucide-react';
+import { Store, ShieldCheck, Users, LogOut, UserPlus, Sparkles } from 'lucide-react';
 import { getRoleDescription, hasPermission, SHOP_ROLES } from '@/lib/permissions';
 import ProductCatalogueSection from '@/components/ProductCatalogueSection';
 import PartiesAndLedgerSection from '@/components/PartiesAndLedgerSection';
@@ -10,6 +10,7 @@ import SalesPosSection from '@/components/SalesPosSection';
 import ExpensesSection from '@/components/ExpensesSection';
 import PaymentsSection from '@/components/PaymentsSection';
 import ReportsSection from '@/components/ReportsSection';
+import VoiceAssistantSection from '@/components/VoiceAssistantSection';
 
 interface UserDto {
   id: string;
@@ -410,28 +411,22 @@ export default function HomePage() {
       </header>
 
       <main className="max-w-4xl mx-auto p-4 flex flex-col gap-4">
-        {/* Stage 1 Status + Upcoming AI Preview */}
+        {/* Stage 1 Status + Active AI Voice Assistant */}
         <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-semibold">
-              Stage 1 + Milestones 2A &amp; 2B Active — Catalogue, Customers &amp; Suppliers Ready
+              Milestones 1–4 Active — Core Ledger, Inventory, POS &amp; AI Voice Assistant
             </span>
             <h1 className="text-base font-bold mt-1">
               {shop.name} ({shop.state})
             </h1>
             <p className="text-xs text-slate-600">
-              Next Milestones: Stock Movements (2C) → Double-Entry Ledger (2D) → AI Voice (Stages 4–5).
+              17-account GL • {shop.costingMethod} • 13 business-agent roles on 1 shared model.
             </p>
           </div>
-          <button
-            type="button"
-            disabled
-            className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold inline-flex items-center gap-2 cursor-not-allowed"
-          >
-            <Mic className="w-4 h-4" />
-            <span>AI Voice (Coming in Stage 4–5)</span>
-          </button>
         </section>
+
+        <VoiceAssistantSection defaultLanguage={shop.language} onDataChanged={loadState} />
 
         {error && (
           <div role="alert" className="p-3 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">
@@ -539,7 +534,7 @@ export default function HomePage() {
 
         <section className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Milestone 3C complete (Expenses, Party Payments/Settlements &amp; Financial Reports). Pending approval for AI Voice Assistant.</span>
+          <span>Milestone 4 MVP complete (13-Agent Single-Model AI Voice Assistant with confirm-before-post drafts). WhatsApp &amp; UI redesign pending approval.</span>
         </section>
       </main>
     </div>
