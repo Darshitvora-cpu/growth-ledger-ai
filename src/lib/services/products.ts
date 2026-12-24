@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import { recordAuditLog } from '@/lib/audit';
+import { CANONICAL_COA_CODES, ensureAccountByCode, postBalancedJournal } from '@/lib/accounting';
 import { getStockAlertStatus, qtyToMilli, rupeesToPaise } from '@/lib/format';
+import { recordStockIn } from '@/lib/inventory';
 
 export class ProductError extends Error {
   status: number;
@@ -99,7 +101,9 @@ export async function listProductsForShop(params: {
     else if (alertStatus === 'LOW_STOCK') lowStockCount += 1;
 
     totalOpeningStockValuePaise +=
-      (p.currentStockMilli * p.purchasePricePaise + 500n) / 1000n;
+      p.stockValuePaise > 0n
+        ? p.stockValuePaise
+        : (p.currentStockMilli * p.purchasePricePaise + 500n) / 1000n;
 
     return {
       id: p.id,
@@ -206,10 +210,59 @@ export async function createProductForShop(params: {
         hsnCode: params.hsnCode?.trim() || null,
         taxInclusive: params.taxInclusive,
         openingStockMilli,
-        currentStockMilli: openingStockMilli,
+        currentStockMilli: 0n,
+        stockValuePaise: 0n,
         minStockMilli,
       },
     });
+
+    if (openingStockMilli > 0n) {
+      const stockIn = await recordStockIn(tx, {
+        shopId: params.shopId,
+        productId: product.id,
+        qtyMilli: openingStockMilli,
+        unitCostPaise: purchasePricePaise,
+        sourceType: 'OPENING_STOCK',
+        sourceId: product.id,
+        note: `Opening stock for ${product.name}`,
+        actorUserId: params.actorUserId,
+      });
+
+      if (stockIn.totalCostPaise > 0n) {
+        const [invAcc, capAcc] = await Promise.all([
+          ensureAccountByCode(tx, params.shopId, CANONICAL_COA_CODES.INVENTORY),
+          ensureAccountByCode(tx, params.shopId, CANONICAL_COA_CODES.OWNERS_CAPITAL),
+        ]);
+        const je = await postBalancedJournal(tx, {
+          shopId: params.shopId,
+          entryDate: new Date(),
+          sourceType: 'OPENING_BALANCE',
+          sourceId: stockIn.movement.id,
+          description: `Opening stock: ${product.name}`,
+          createdByUserId: params.actorUserId,
+          lines: [
+            {
+              accountId: invAcc.id,
+              debitPaise: stockIn.totalCostPaise,
+              creditPaise: 0n,
+              narration: `Opening inventory (${product.sku})`,
+            },
+            {
+              accountId: capAcc.id,
+              debitPaise: 0n,
+              creditPaise: stockIn.totalCostPaise,
+              narration: `Opening inventory equity (${product.sku})`,
+            },
+          ],
+        });
+        await tx.stockMovement.update({
+          where: { id: stockIn.movement.id },
+          data: { journalEntryId: je.id },
+        });
+      }
+    }
+
+    const hydrated = await tx.product.findUniqueOrThrow({ where: { id: product.id } });
 
     await recordAuditLog(
       {
@@ -217,20 +270,21 @@ export async function createProductForShop(params: {
         actorUserId: params.actorUserId,
         action: 'PRODUCT_CREATED',
         entityType: 'Product',
-        entityId: product.id,
+        entityId: hydrated.id,
         details: {
-          sku: product.sku,
-          barcode: product.barcode,
-          name: product.name,
-          categoryName: product.categoryName,
-          gstRatePercent: product.gstRatePercent,
-          openingStockMilli: product.openingStockMilli.toString(),
+          sku: hydrated.sku,
+          barcode: hydrated.barcode,
+          name: hydrated.name,
+          categoryName: hydrated.categoryName,
+          gstRatePercent: hydrated.gstRatePercent,
+          openingStockMilli: hydrated.openingStockMilli.toString(),
+          stockValuePaise: hydrated.stockValuePaise.toString(),
         },
       },
       tx
     );
 
-    return product;
+    return hydrated;
   });
 }
 

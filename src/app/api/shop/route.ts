@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { AuthError, getAuthenticatedUser, requireShopContext, setSessionCookie } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions';
 import { recordAuditLog } from '@/lib/audit';
+import { seedChartOfAccounts } from '@/lib/accounting';
 import { createShopSchema } from '@/lib/validation';
 
 export async function GET(request: Request) {
@@ -74,6 +75,8 @@ export async function POST(request: Request) {
       const membership = await tx.shopMember.create({
         data: { shopId: shop.id, userId: ctx.user.id, role: 'OWNER', isActive: true },
       });
+
+      await seedChartOfAccounts(tx, shop.id);
 
       await recordAuditLog(
         {

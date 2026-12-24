@@ -1,6 +1,12 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { recordAuditLog } from '@/lib/audit';
+import {
+  CANONICAL_COA_CODES,
+  ensureAccountByCode,
+  postBalancedJournal,
+  resolveLegacyPartyCodeToCanonical,
+} from '@/lib/accounting';
 import { formatPartyBalance, rupeesToPaise } from '@/lib/format';
 import { normalizeIndianMobile } from '@/lib/validation';
 
@@ -118,15 +124,10 @@ function buildOpeningEntryValues(params: {
 }) {
   const abs = params.signedAmountPaise >= 0n ? params.signedAmountPaise : -params.signedAmountPaise;
   const isReceivable = params.signedAmountPaise > 0n;
-  // Receivables belong to Accounts Receivable (1200); Payables belong to Accounts Payable (2100).
-  const partyAccountCode =
-    params.partyType === 'SUPPLIER' && !isReceivable
-      ? '2100'
-      : params.partyType === 'CUSTOMER' && isReceivable
-      ? '1200'
-      : isReceivable
-      ? '1200'
-      : '2100';
+  // Canonical CoA: Receivables = 1100 (AR), Payables = 2001 (AP), Opening Equity Offset = 3001.
+  const partyAccountCode = isReceivable
+    ? CANONICAL_COA_CODES.ACCOUNTS_RECEIVABLE
+    : CANONICAL_COA_CODES.ACCOUNTS_PAYABLE;
 
   const values = {
     entryType: 'OPENING_BALANCE',
@@ -134,7 +135,7 @@ function buildOpeningEntryValues(params: {
     entryDate: params.entryDate,
     description: params.description,
     partyAccountCode,
-    offsetAccountCode: '3999', // Opening Balance Adjustment (Equity)
+    offsetAccountCode: CANONICAL_COA_CODES.OWNERS_CAPITAL,
     partyDebitPaise: isReceivable ? abs : 0n,
     partyCreditPaise: isReceivable ? 0n : abs,
     offsetDebitPaise: isReceivable ? 0n : abs,
@@ -145,6 +146,54 @@ function buildOpeningEntryValues(params: {
 
   assertBalancedPartyEntry(values);
   return values;
+}
+
+async function postPartyEntryJournal(
+  tx: Prisma.TransactionClient,
+  params: {
+    shopId: string;
+    actorUserId: string;
+    entryDate: Date;
+    sourceType: 'OPENING_BALANCE' | 'REVERSAL';
+    sourceId: string;
+    description: string;
+    partyAccountCode: string;
+    offsetAccountCode: string;
+    partyDebitPaise: bigint;
+    partyCreditPaise: bigint;
+    offsetDebitPaise: bigint;
+    offsetCreditPaise: bigint;
+  }
+) {
+  const partyCode = resolveLegacyPartyCodeToCanonical(params.partyAccountCode, 'PARTY');
+  const offsetCode = resolveLegacyPartyCodeToCanonical(params.offsetAccountCode, 'OFFSET');
+  const [partyAcc, offsetAcc] = await Promise.all([
+    ensureAccountByCode(tx, params.shopId, partyCode),
+    ensureAccountByCode(tx, params.shopId, offsetCode),
+  ]);
+
+  return postBalancedJournal(tx, {
+    shopId: params.shopId,
+    entryDate: params.entryDate,
+    sourceType: params.sourceType,
+    sourceId: params.sourceId,
+    description: params.description,
+    createdByUserId: params.actorUserId,
+    lines: [
+      {
+        accountId: partyAcc.id,
+        debitPaise: params.partyDebitPaise,
+        creditPaise: params.partyCreditPaise,
+        narration: params.description,
+      },
+      {
+        accountId: offsetAcc.id,
+        debitPaise: params.offsetDebitPaise,
+        creditPaise: params.offsetCreditPaise,
+        narration: params.description,
+      },
+    ],
+  });
 }
 
 async function recomputePartyBalance(tx: Prisma.TransactionClient, shopId: string, partyId: string) {
@@ -326,17 +375,37 @@ export async function createPartyForShop(params: {
         voucherNo: openingVoucherNo,
         description:
           signedOpening > 0n
-            ? 'Opening Receivable Balance (DR 1200 / CR 3999)'
-            : 'Opening Payable Balance (DR 3999 / CR 2100)',
+            ? 'Opening Receivable Balance (DR 1100 / CR 3001)'
+            : 'Opening Payable Balance (DR 3001 / CR 2001)',
       });
 
-      await tx.partyLedgerEntry.create({
+      const createdEntry = await tx.partyLedgerEntry.create({
         data: {
           shopId: params.shopId,
           partyId: party.id,
           createdByUserId: params.actorUserId,
           ...entryValues,
         },
+      });
+
+      const je = await postPartyEntryJournal(tx, {
+        shopId: params.shopId,
+        actorUserId: params.actorUserId,
+        entryDate: obDate,
+        sourceType: 'OPENING_BALANCE',
+        sourceId: createdEntry.id,
+        description: `${party.name}: ${entryValues.description}`,
+        partyAccountCode: entryValues.partyAccountCode,
+        offsetAccountCode: entryValues.offsetAccountCode,
+        partyDebitPaise: entryValues.partyDebitPaise,
+        partyCreditPaise: entryValues.partyCreditPaise,
+        offsetDebitPaise: entryValues.offsetDebitPaise,
+        offsetCreditPaise: entryValues.offsetCreditPaise,
+      });
+
+      await tx.partyLedgerEntry.update({
+        where: { id: createdEntry.id },
+        data: { journalEntryId: je.id },
       });
 
       currentBalancePaise = await recomputePartyBalance(tx, params.shopId, party.id);
@@ -500,13 +569,33 @@ export async function updatePartyForShop(params: {
         };
         assertBalancedPartyEntry(revValues);
 
-        await tx.partyLedgerEntry.create({
+        const revEntry = await tx.partyLedgerEntry.create({
           data: {
             shopId: params.shopId,
             partyId: existing.id,
             createdByUserId: params.actorUserId,
             ...revValues,
           },
+        });
+
+        const revJe = await postPartyEntryJournal(tx, {
+          shopId: params.shopId,
+          actorUserId: params.actorUserId,
+          entryDate: revValues.entryDate,
+          sourceType: 'REVERSAL',
+          sourceId: revEntry.id,
+          description: `${nextName}: ${revValues.description}`,
+          partyAccountCode: revValues.partyAccountCode,
+          offsetAccountCode: revValues.offsetAccountCode,
+          partyDebitPaise: revValues.partyDebitPaise,
+          partyCreditPaise: revValues.partyCreditPaise,
+          offsetDebitPaise: revValues.offsetDebitPaise,
+          offsetCreditPaise: revValues.offsetCreditPaise,
+        });
+
+        await tx.partyLedgerEntry.update({
+          where: { id: revEntry.id },
+          data: { journalEntryId: revJe.id },
         });
       }
 
@@ -519,17 +608,37 @@ export async function updatePartyForShop(params: {
           voucherNo: `OB-${existing.id.slice(-8).toUpperCase()}-${seqCount + 2}`,
           description:
             nextSignedOpening > 0n
-              ? 'Opening Receivable Balance (DR 1200 / CR 3999)'
-              : 'Opening Payable Balance (DR 3999 / CR 2100)',
+              ? 'Opening Receivable Balance (DR 1100 / CR 3001)'
+              : 'Opening Payable Balance (DR 3001 / CR 2001)',
         });
 
-        await tx.partyLedgerEntry.create({
+        const newObEntry = await tx.partyLedgerEntry.create({
           data: {
             shopId: params.shopId,
             partyId: existing.id,
             createdByUserId: params.actorUserId,
             ...newObValues,
           },
+        });
+
+        const newObJe = await postPartyEntryJournal(tx, {
+          shopId: params.shopId,
+          actorUserId: params.actorUserId,
+          entryDate,
+          sourceType: 'OPENING_BALANCE',
+          sourceId: newObEntry.id,
+          description: `${nextName}: ${newObValues.description}`,
+          partyAccountCode: newObValues.partyAccountCode,
+          offsetAccountCode: newObValues.offsetAccountCode,
+          partyDebitPaise: newObValues.partyDebitPaise,
+          partyCreditPaise: newObValues.partyCreditPaise,
+          offsetDebitPaise: newObValues.offsetDebitPaise,
+          offsetCreditPaise: newObValues.offsetCreditPaise,
+        });
+
+        await tx.partyLedgerEntry.update({
+          where: { id: newObEntry.id },
+          data: { journalEntryId: newObJe.id },
         });
       }
 

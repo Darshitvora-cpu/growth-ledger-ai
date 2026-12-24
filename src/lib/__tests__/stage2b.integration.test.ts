@@ -89,6 +89,11 @@ describe('Milestone 2B Integration Tests — Customers, Suppliers, Opening Balan
     if (createdShopIds.length > 0) {
       await prisma.auditLog.deleteMany({ where: { shopId: { in: createdShopIds } } });
       await prisma.partyLedgerEntry.deleteMany({ where: { shopId: { in: createdShopIds } } });
+      await prisma.journalLine.deleteMany({
+        where: { journalEntry: { shopId: { in: createdShopIds } } },
+      });
+      await prisma.journalEntry.deleteMany({ where: { shopId: { in: createdShopIds } } });
+      await prisma.account.deleteMany({ where: { shopId: { in: createdShopIds } } });
       await prisma.party.deleteMany({ where: { shopId: { in: createdShopIds } } });
       await prisma.shopMember.deleteMany({ where: { shopId: { in: createdShopIds } } });
       await prisma.shop.deleteMany({ where: { id: { in: createdShopIds } } });
@@ -139,13 +144,14 @@ describe('Milestone 2B Integration Tests — Customers, Suppliers, Opening Balan
     const custLedger = await getPartyLedgerForShop({ shopId: shopAId, partyId: customerId });
     expect(custLedger.accountingCheck.isBalanced).toBe(true);
     expect(custLedger.entries).toHaveLength(1);
-    expect(custLedger.entries[0].partyAccountCode).toBe('1200');
-    expect(custLedger.entries[0].offsetAccountCode).toBe('3999');
+    expect(custLedger.entries[0].partyAccountCode).toBe('1100');
+    expect(custLedger.entries[0].offsetAccountCode).toBe('3001');
     expect(custLedger.entries[0].partyDebitPaise).toBe('250000');
 
     const suppLedger = await getPartyLedgerForShop({ shopId: shopAId, partyId: supplierId });
     expect(suppLedger.accountingCheck.isBalanced).toBe(true);
-    expect(suppLedger.entries[0].partyAccountCode).toBe('2100');
+    expect(suppLedger.entries[0].partyAccountCode).toBe('2001');
+    expect(suppLedger.entries[0].offsetAccountCode).toBe('3001');
     expect(suppLedger.entries[0].partyCreditPaise).toBe('400000');
 
     const audit = await prisma.auditLog.findFirst({

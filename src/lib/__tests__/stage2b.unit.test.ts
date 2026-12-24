@@ -25,8 +25,8 @@ describe('Milestone 2B Unit Tests — Contacts, Validation, Opening Balance Math
 
     expect(() =>
       assertBalancedPartyEntry({
-        partyAccountCode: '1200',
-        offsetAccountCode: '3999',
+        partyAccountCode: '1100',
+        offsetAccountCode: '3001',
         partyDebitPaise: 10000n,
         partyCreditPaise: 0n,
         offsetDebitPaise: 0n,
@@ -36,8 +36,8 @@ describe('Milestone 2B Unit Tests — Contacts, Validation, Opening Balance Math
 
     expect(() =>
       assertBalancedPartyEntry({
-        partyAccountCode: '1200',
-        offsetAccountCode: '3999',
+        partyAccountCode: '1100',
+        offsetAccountCode: '3001',
         partyDebitPaise: 10000n,
         partyCreditPaise: 0n,
         offsetDebitPaise: 0n,

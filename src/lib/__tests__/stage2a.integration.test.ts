@@ -73,6 +73,13 @@ describe('Milestone 2A Integration Tests — Product Catalogue & Multi-Tenant Is
   afterAll(async () => {
     if (createdShopIds.length > 0) {
       await prisma.auditLog.deleteMany({ where: { shopId: { in: createdShopIds } } });
+      await prisma.stockMovement.deleteMany({ where: { shopId: { in: createdShopIds } } });
+      await prisma.inventoryLot.deleteMany({ where: { shopId: { in: createdShopIds } } });
+      await prisma.journalLine.deleteMany({
+        where: { journalEntry: { shopId: { in: createdShopIds } } },
+      });
+      await prisma.journalEntry.deleteMany({ where: { shopId: { in: createdShopIds } } });
+      await prisma.account.deleteMany({ where: { shopId: { in: createdShopIds } } });
       await prisma.product.deleteMany({ where: { shopId: { in: createdShopIds } } });
       await prisma.productCategory.deleteMany({ where: { shopId: { in: createdShopIds } } });
       await prisma.shopMember.deleteMany({ where: { shopId: { in: createdShopIds } } });
