@@ -325,3 +325,63 @@ export const createSalesReturnSchema = z.object({
     )
     .min(1, 'Select at least one item to return.'),
 });
+
+export const EXPENSE_CLASSIFICATIONS = [
+  'OPERATING_EXPENSE',
+  'FINANCE_COST',
+  'CAPEX',
+  'OWNER_DRAWINGS',
+  'LOAN_PRINCIPAL',
+] as const;
+export const EXPENSE_PAYMENT_METHODS = ['CASH', 'BANK', 'PAYABLE'] as const;
+
+export const createExpenseSchema = z.object({
+  classification: z.enum(EXPENSE_CLASSIFICATIONS).default('OPERATING_EXPENSE'),
+  category: z.string().trim().min(2, 'Expense category is required.').max(80),
+  vendorName: z.string().trim().max(120).optional().default(''),
+  referenceNo: z.string().trim().max(80).optional().default(''),
+  description: z.string().trim().max(400).optional().default(''),
+  expenseDate: optionalDateSchema,
+  amount: moneySchema.refine((v) => !/^0+(\.0+)?$/.test(v), 'Amount must be greater than zero.'),
+  gstAmount: moneySchema.optional().default('0'),
+  paymentMethod: z.enum(EXPENSE_PAYMENT_METHODS).default('CASH'),
+  idempotencyKey: z.string().trim().max(120).optional(),
+});
+
+export const updateExpenseSchema = z.object({
+  classification: z.enum(EXPENSE_CLASSIFICATIONS).optional(),
+  category: z.string().trim().min(2).max(80).optional(),
+  vendorName: z.string().trim().max(120).optional(),
+  referenceNo: z.string().trim().max(80).optional(),
+  description: z.string().trim().max(400).optional(),
+  expenseDate: optionalDateSchema.optional(),
+  amount: moneySchema.refine((v) => !/^0+(\.0+)?$/.test(v), 'Amount must be greater than zero.').optional(),
+  gstAmount: moneySchema.optional(),
+  paymentMethod: z.enum(EXPENSE_PAYMENT_METHODS).optional(),
+  reason: z.string().trim().max(300).optional(),
+});
+
+export const createPartyPaymentSchema = z.object({
+  partyId: z.string().trim().min(1, 'Select a customer or supplier.'),
+  direction: z.enum(['RECEIPT', 'PAYMENT']),
+  paymentMethod: z.enum(['CASH', 'BANK']),
+  paymentDate: optionalDateSchema,
+  referenceNo: z.string().trim().max(80).optional().default(''),
+  amount: moneySchema.refine((v) => !/^0+(\.0+)?$/.test(v), 'Payment amount must be greater than zero.'),
+  notes: z.string().trim().max(400).optional().default(''),
+  idempotencyKey: z.string().trim().max(120).optional(),
+  allocations: z
+    .array(
+      z.object({
+        salesInvoiceId: z.string().trim().optional(),
+        purchaseBillId: z.string().trim().optional(),
+        amount: moneySchema.refine((v) => !/^0+(\.0+)?$/.test(v), 'Allocation amount must be positive.'),
+      })
+    )
+    .optional()
+    .default([]),
+});
+
+export const reverseVoucherSchema = z.object({
+  reason: z.string().trim().min(3, 'Enter a reason for reversal.').max(300),
+});

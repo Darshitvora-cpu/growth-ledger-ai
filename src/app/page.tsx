@@ -7,6 +7,9 @@ import ProductCatalogueSection from '@/components/ProductCatalogueSection';
 import PartiesAndLedgerSection from '@/components/PartiesAndLedgerSection';
 import PurchasesSection from '@/components/PurchasesSection';
 import SalesPosSection from '@/components/SalesPosSection';
+import ExpensesSection from '@/components/ExpensesSection';
+import PaymentsSection from '@/components/PaymentsSection';
+import ReportsSection from '@/components/ReportsSection';
 
 interface UserDto {
   id: string;
@@ -528,9 +531,15 @@ export default function HomePage() {
           onAuditRefresh={loadState}
         />
 
+        <ExpensesSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
+
+        <PaymentsSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
+
+        <ReportsSection shopId={shop.id} role={role} />
+
         <section className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Milestone 3B complete (Sales / POS, Barcode Lookup, Output GST 2100, COGS 5001 &amp; Sales Returns). Pending approval for next milestone.</span>
+          <span>Milestone 3C complete (Expenses, Party Payments/Settlements &amp; Financial Reports). Pending approval for AI Voice Assistant.</span>
         </section>
       </main>
     </div>

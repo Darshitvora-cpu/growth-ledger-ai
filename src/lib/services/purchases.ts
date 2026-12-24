@@ -10,12 +10,8 @@ import {
 } from '@/lib/accounting';
 import { computeGstBreakup, isInterStateSupply } from '@/lib/gst';
 import { formatQty, paiseToRupeesInput, qtyToMilli, rupeesToPaise } from '@/lib/format';
-import {
-  computeLineCostPaise,
-  computeWeightedUnitCostPaise,
-  recordStockIn,
-  recordStockOut,
-} from '@/lib/inventory';
+import { computeLineCostPaise, computeWeightedUnitCostPaise, recordStockIn, recordStockOut } from '@/lib/inventory';
+import { getPurchaseBillOpenBalances } from './payments';
 
 export class PurchaseError extends Error {
   status: number;
@@ -1278,6 +1274,11 @@ export async function listPurchasesForShop(params: { shopId: string; search?: st
     take: 200,
   });
 
+  const postedIds = bills.filter((b) => b.status === 'POSTED').map((b) => b.id);
+  const openMap = postedIds.length > 0
+    ? await getPurchaseBillOpenBalances(prisma, params.shopId, postedIds)
+    : new Map<string, bigint>();
+
   let totalPurchasesPaise = 0n;
   let totalItcPaise = 0n;
   let totalPayablePaise = 0n;
@@ -1287,7 +1288,7 @@ export async function listPurchasesForShop(params: { shopId: string; search?: st
     if (b.status !== 'POSTED') continue;
     totalPurchasesPaise += b.grandTotalPaise;
     totalItcPaise += b.itcRecoverable ? b.totalGstPaise : 0n;
-    totalPayablePaise += b.payableDuePaise;
+    totalPayablePaise += openMap.get(b.id) ?? 0n;
     for (const r of b.returns) {
       totalReturnsPaise += r.grandTotalPaise;
       totalItcPaise -= r.itcReversedPaise;
@@ -1302,7 +1303,10 @@ export async function listPurchasesForShop(params: { shopId: string; search?: st
       totalPayablePaise: totalPayablePaise.toString(),
       totalReturnsPaise: totalReturnsPaise.toString(),
     },
-    bills: bills.map(serializePurchaseBill),
+    bills: bills.map((b) => ({
+      ...serializePurchaseBill(b),
+      openPayablePaise: b.status === 'POSTED' ? (openMap.get(b.id) ?? 0n).toString() : '0',
+    })),
   };
 }
 

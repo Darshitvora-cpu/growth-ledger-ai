@@ -1,0 +1,175 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { BarChart3 } from 'lucide-react';
+import { formatINR } from '@/lib/format';
+import { hasPermission } from '@/lib/permissions';
+
+interface ReportPayload {
+  range: { period: string; label: string; from: string; to: string };
+  profitAndLoss: {
+    netSalesPaise: string;
+    cogsPaise: string;
+    grossProfitPaise: string;
+    operatingExpensesPaise: string;
+    inventoryAdjustmentPaise: string;
+    financeCostPaise: string;
+    netProfitPaise: string;
+  };
+  purchaseSummary: { netPurchasesPaise: string; billCount: number };
+  expenseBreakdown: Array<{ category: string; classification: string; amountPaise: string }>;
+  balances: {
+    cashBalancePaise: string;
+    bankBalancePaise: string;
+    customerReceivablesSubledgerPaise: string;
+    supplierPayablesSubledgerPaise: string;
+  };
+  gstSummary: {
+    periodOutputGstPaise: string;
+    periodInputGstPaise: string;
+    cumulativeNetGstPayablePaise: string;
+  };
+  inventoryValuation: {
+    costingMethod: string;
+    glValuePaise: string;
+    subledgerValuePaise: string;
+    isReconciled: boolean;
+  };
+  trialBalance: { isBalanced: boolean; totalDebitPaise: string; totalCreditPaise: string };
+}
+
+export default function ReportsSection({ shopId, role }: { shopId: string; role: string }) {
+  const canView = hasPermission(role, 'REPORTS_PROFIT_READ');
+  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'>('monthly');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [report, setReport] = useState<ReportPayload | null>(null);
+
+  const loadReport = useCallback(async () => {
+    if (!canView) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch(`/api/reports?period=${period}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || 'Could not load report.');
+      else setReport(data);
+    } finally {
+      setLoading(false);
+    }
+  }, [canView, period]);
+
+  useEffect(() => {
+    loadReport();
+  }, [shopId, loadReport]);
+
+  if (!canView) return null;
+
+  return (
+    <section className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <BarChart3 className="w-4 h-4 text-blue-600" />
+          <h2 className="text-sm font-bold">Financial Reports &amp; Profit / Loss</h2>
+        </div>
+        <div className="flex flex-wrap gap-1 text-[11px] font-semibold">
+          {(['daily', 'weekly', 'monthly', 'quarterly', 'yearly'] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setPeriod(p)}
+              className={`px-2.5 py-1 rounded border capitalize ${
+                period === p ? 'bg-blue-600 text-white border-blue-600' : 'bg-white border-slate-300 text-slate-700'
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && <div className="p-2.5 rounded-lg bg-red-50 text-red-700 text-xs">{error}</div>}
+      {loading || !report ? (
+        <p className="text-xs text-slate-500 py-3 text-center">Loading financial statements...</p>
+      ) : (
+        <div className="space-y-3 text-xs">
+          <p className="text-[11px] text-slate-500">
+            Period: <strong>{report.range.label}</strong> ({report.range.from} to {report.range.to}) • Trial Balance:{' '}
+            <strong className={report.trialBalance.isBalanced ? 'text-green-700' : 'text-red-700'}>
+              {report.trialBalance.isBalanced ? 'Balanced' : 'Unbalanced'}
+            </strong>{' '}
+            • Inventory GL vs Stock:{' '}
+            <strong className={report.inventoryValuation.isReconciled ? 'text-green-700' : 'text-red-700'}>
+              {report.inventoryValuation.isReconciled ? 'Reconciled' : 'Mismatch'}
+            </strong>
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Net Sales (Ex-GST)</p>
+              <p className="font-bold tabular-nums">{formatINR(BigInt(report.profitAndLoss.netSalesPaise))}</p>
+            </div>
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Gross Profit</p>
+              <p className="font-bold tabular-nums">{formatINR(BigInt(report.profitAndLoss.grossProfitPaise))}</p>
+            </div>
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Net Profit</p>
+              <p className="font-bold text-green-800 tabular-nums">{formatINR(BigInt(report.profitAndLoss.netProfitPaise))}</p>
+            </div>
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Net Purchases</p>
+              <p className="font-bold tabular-nums">{formatINR(BigInt(report.purchaseSummary.netPurchasesPaise))}</p>
+            </div>
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Cash (1001) / Bank (1010)</p>
+              <p className="font-bold tabular-nums">
+                {formatINR(BigInt(report.balances.cashBalancePaise))} / {formatINR(BigInt(report.balances.bankBalancePaise))}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Receivables / Payables</p>
+              <p className="font-bold tabular-nums">
+                {formatINR(BigInt(report.balances.customerReceivablesSubledgerPaise))} / {formatINR(BigInt(report.balances.supplierPayablesSubledgerPaise))}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Net GST Payable</p>
+              <p className="font-bold text-amber-800 tabular-nums">{formatINR(BigInt(report.gstSummary.cumulativeNetGstPayablePaise))}</p>
+            </div>
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Inventory ({report.inventoryValuation.costingMethod})</p>
+              <p className="font-bold tabular-nums">{formatINR(BigInt(report.inventoryValuation.glValuePaise))}</p>
+            </div>
+          </div>
+
+          {report.expenseBreakdown.length > 0 && (
+            <div className="overflow-x-auto rounded border border-slate-200">
+              <table className="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                    <th className="py-1.5 px-2">Category</th>
+                    <th className="py-1.5 px-2">Classification</th>
+                    <th className="py-1.5 px-2 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {report.expenseBreakdown.map((eb) => (
+                    <tr key={`${eb.classification}-${eb.category}`}>
+                      <td className="py-1.5 px-2 font-medium">{eb.category}</td>
+                      <td className="py-1.5 px-2 text-slate-500">{eb.classification}</td>
+                      <td className="py-1.5 px-2 text-right tabular-nums font-semibold">{formatINR(BigInt(eb.amountPaise))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

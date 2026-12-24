@@ -9,12 +9,8 @@ import {
 } from '@/lib/accounting';
 import { computeGstBreakup, isInterStateSupply } from '@/lib/gst';
 import { formatQty, qtyToMilli, rupeesToPaise } from '@/lib/format';
-import {
-  computeLineCostPaise,
-  computeWeightedUnitCostPaise,
-  recordStockIn,
-  recordStockOut,
-} from '@/lib/inventory';
+import { computeLineCostPaise, computeWeightedUnitCostPaise, recordStockIn, recordStockOut } from '@/lib/inventory';
+import { getSalesInvoiceOpenBalances } from './payments';
 
 export class SalesError extends Error {
   status: number;
@@ -954,6 +950,11 @@ export async function listSalesForShop(params: {
     take: 200,
   });
 
+  const postedIds = invoices.filter((i) => i.status === 'POSTED').map((i) => i.id);
+  const openMap = postedIds.length > 0
+    ? await getSalesInvoiceOpenBalances(prisma, params.shopId, postedIds)
+    : new Map<string, bigint>();
+
   const dayMap = new Map<
     string,
     {
@@ -995,7 +996,7 @@ export async function listSalesForShop(params: {
     cur.grandTotalPaise += inv.grandTotalPaise;
     cur.cashPaise += inv.cashPaidPaise;
     cur.bankPaise += inv.bankPaidPaise;
-    cur.creditPaise += inv.creditDuePaise;
+    cur.creditPaise += openMap.get(inv.id) ?? 0n;
     cur.cogsPaise += inv.cogsPaise;
     dayMap.set(dayKey, cur);
 

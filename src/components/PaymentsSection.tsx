@@ -1,0 +1,294 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowLeftRight, Plus, RotateCcw } from 'lucide-react';
+import { formatINR } from '@/lib/format';
+import { hasPermission } from '@/lib/permissions';
+
+interface PartyOption {
+  id: string;
+  name: string;
+  partyType: string;
+}
+
+interface OpenDoc {
+  id: string;
+  invoiceNumber?: string;
+  billNumber?: string;
+  customerId?: string;
+  supplierId?: string;
+  openBalancePaise: string;
+}
+
+interface PaymentDto {
+  id: string;
+  voucherNumber: string;
+  paymentDate: string;
+  partyName: string;
+  direction: 'RECEIPT' | 'PAYMENT';
+  paymentMethod: 'CASH' | 'BANK';
+  referenceNo: string | null;
+  amountPaise: string;
+  allocatedPaise: string;
+  unallocatedPaise: string;
+  status: string;
+}
+
+export default function PaymentsSection({
+  shopId,
+  role,
+  onAuditRefresh,
+}: {
+  shopId: string;
+  role: string;
+  onAuditRefresh?: () => void;
+}) {
+  const canView = hasPermission(role, 'PARTY_LEDGER_READ');
+  const canWrite = hasPermission(role, 'AI_EXPENSE_CONFIRM');
+
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const [parties, setParties] = useState<PartyOption[]>([]);
+  const [openInvoices, setOpenInvoices] = useState<OpenDoc[]>([]);
+  const [openBills, setOpenBills] = useState<OpenDoc[]>([]);
+  const [payments, setPayments] = useState<PaymentDto[]>([]);
+  const [summary, setSummary] = useState({
+    totalReceiptsPaise: '0',
+    totalPaymentsPaise: '0',
+    totalUnallocatedAdvancePaise: '0',
+  });
+
+  const [showForm, setShowForm] = useState(false);
+  const [fDirection, setFDirection] = useState<'RECEIPT' | 'PAYMENT'>('RECEIPT');
+  const [fPartyId, setFPartyId] = useState('');
+  const [fMethod, setFMethod] = useState<'CASH' | 'BANK'>('BANK');
+  const [fDate, setFDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [fAmount, setFAmount] = useState('');
+  const [fRef, setFRef] = useState('');
+  const [fAllocDocId, setFAllocDocId] = useState('');
+  const [fAllocAmount, setFAllocAmount] = useState('');
+
+  const loadData = useCallback(async () => {
+    if (!canView) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const [payRes, partyRes] = await Promise.all([
+        fetch('/api/payments', { cache: 'no-store' }),
+        fetch('/api/parties', { cache: 'no-store' }),
+      ]);
+      const payData = await payRes.json();
+      if (!payRes.ok) setError(payData.error || 'Could not load payments.');
+      else {
+        setPayments(payData.payments ?? []);
+        setOpenInvoices(payData.openInvoices ?? []);
+        setOpenBills(payData.openBills ?? []);
+        if (payData.summary) setSummary(payData.summary);
+      }
+      if (partyRes.ok) {
+        const pData = await partyRes.json();
+        setParties(pData.parties ?? []);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [canView]);
+
+  useEffect(() => {
+    loadData();
+  }, [shopId, loadData]);
+
+  const filteredParties = parties.filter((p) =>
+    fDirection === 'RECEIPT'
+      ? p.partyType === 'CUSTOMER' || p.partyType === 'BOTH'
+      : p.partyType === 'SUPPLIER' || p.partyType === 'BOTH'
+  );
+
+  const allocOptions =
+    fDirection === 'RECEIPT'
+      ? openInvoices.filter((i) => i.customerId === fPartyId)
+      : openBills.filter((b) => b.supplierId === fPartyId);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      const allocations =
+        fAllocDocId && fAllocAmount && Number(fAllocAmount) > 0
+          ? [
+              fDirection === 'RECEIPT'
+                ? { salesInvoiceId: fAllocDocId, amount: fAllocAmount }
+                : { purchaseBillId: fAllocDocId, amount: fAllocAmount },
+            ]
+          : [];
+      const res = await fetch('/api/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          partyId: fPartyId,
+          direction: fDirection,
+          paymentMethod: fMethod,
+          paymentDate: fDate,
+          referenceNo: fRef,
+          amount: fAmount,
+          idempotencyKey: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+          allocations,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Could not post payment.');
+        return;
+      }
+      setShowForm(false);
+      setFAmount('');
+      setFAllocDocId('');
+      setFAllocAmount('');
+      setNotice(`Posted ${data.payment.voucherNumber} (${formatINR(BigInt(data.payment.amountPaise))}).`);
+      await loadData();
+      onAuditRefresh?.();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleReverse(pay: PaymentDto) {
+    const reason = window.prompt(`Reason to reverse ${pay.voucherNumber}?`);
+    if (!reason || reason.trim().length < 3) return;
+    setError('');
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/payments/${pay.id}/reverse`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reason.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Could not reverse payment.');
+        return;
+      }
+      setNotice(`Reversed ${pay.voucherNumber}.`);
+      await loadData();
+      onAuditRefresh?.();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!canView) return null;
+
+  return (
+    <section className="bg-white border border-slate-200 rounded-xl p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2">
+          <ArrowLeftRight className="w-4 h-4 text-blue-600" />
+          <h2 className="text-sm font-bold">Party Payments &amp; Settlements</h2>
+        </div>
+        {canWrite && (
+          <button type="button" onClick={() => setShowForm((v) => !v)} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1">
+            <Plus className="w-3.5 h-3.5" />
+            <span>{showForm ? 'Close' : 'Record Receipt / Payment'}</span>
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3 text-xs">
+        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+          <p className="text-[11px] text-green-700">Customer Receipts</p>
+          <p className="text-base font-bold text-green-800 tabular-nums">{formatINR(BigInt(summary.totalReceiptsPaise))}</p>
+        </div>
+        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+          <p className="text-[11px] text-amber-700">Supplier Payments</p>
+          <p className="text-base font-bold text-amber-800 tabular-nums">{formatINR(BigInt(summary.totalPaymentsPaise))}</p>
+        </div>
+        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+          <p className="text-[11px] text-slate-500">Unallocated Advances</p>
+          <p className="text-base font-bold tabular-nums">{formatINR(BigInt(summary.totalUnallocatedAdvancePaise))}</p>
+        </div>
+      </div>
+
+      {error && <div className="mb-3 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">{error}</div>}
+      {notice && <div className="mb-3 p-2.5 rounded-lg bg-green-50 border border-green-200 text-xs text-green-800">{notice}</div>}
+
+      {showForm && canWrite && (
+        <form onSubmit={handleSave} className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select value={fDirection} onChange={(e) => { setFDirection(e.target.value as 'RECEIPT' | 'PAYMENT'); setFPartyId(''); setFAllocDocId(''); }} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+              <option value="RECEIPT">Customer Receipt (AR 1100)</option>
+              <option value="PAYMENT">Supplier Payment (AP 2001)</option>
+            </select>
+            <select required value={fPartyId} onChange={(e) => { setFPartyId(e.target.value); setFAllocDocId(''); }} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+              <option value="">Select {fDirection === 'RECEIPT' ? 'Customer' : 'Supplier'}...</option>
+              {filteredParties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <select value={fMethod} onChange={(e) => setFMethod(e.target.value as 'CASH' | 'BANK')} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+              <option value="BANK">Bank / UPI (1010)</option>
+              <option value="CASH">Cash (1001)</option>
+            </select>
+            <input type="text" inputMode="decimal" required placeholder="Amount ₹" value={fAmount} onChange={(e) => setFAmount(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <input type="date" required value={fDate} onChange={(e) => setFDate(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <input type="text" placeholder="UTR / Ref No" value={fRef} onChange={(e) => setFRef(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <select value={fAllocDocId} onChange={(e) => setFAllocDocId(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white sm:col-span-2">
+              <option value="">Optional: Leave blank to record as advance</option>
+              {allocOptions.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.invoiceNumber ?? d.billNumber} — Open: {formatINR(BigInt(d.openBalancePaise))}
+                </option>
+              ))}
+            </select>
+            <input type="text" inputMode="decimal" placeholder="Allocate ₹" value={fAllocAmount} onChange={(e) => setFAllocAmount(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+          </div>
+          <div className="flex justify-end">
+            <button type="submit" disabled={busy} className="px-4 py-1.5 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-60">{busy ? 'Posting...' : 'Post Voucher'}</button>
+          </div>
+        </form>
+      )}
+
+      {loading ? (
+        <p className="text-xs text-slate-500 py-3 text-center">Loading payments...</p>
+      ) : payments.length === 0 ? (
+        <p className="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-300 rounded-lg">No receipts or payments recorded yet.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500">
+                <th className="py-2 pr-2">Voucher</th>
+                <th className="py-2 pr-2">Party</th>
+                <th className="py-2 pr-2 text-right">Amount</th>
+                <th className="py-2 pr-2 text-right">Advance</th>
+                <th className="py-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {payments.map((p) => (
+                <tr key={p.id} className={p.status === 'REVERSED' ? 'opacity-60' : ''}>
+                  <td className="py-2 pr-2">
+                    <p className="font-mono font-semibold">{p.voucherNumber}</p>
+                    <p className="text-[11px] text-slate-500">{p.paymentDate} • {p.direction} • {p.status}</p>
+                  </td>
+                  <td className="py-2 pr-2">{p.partyName}</td>
+                  <td className="py-2 pr-2 text-right font-semibold tabular-nums">{formatINR(BigInt(p.amountPaise))}</td>
+                  <td className="py-2 pr-2 text-right tabular-nums text-slate-600">{formatINR(BigInt(p.unallocatedPaise))}</td>
+                  <td className="py-2 text-right">
+                    {canWrite && p.status === 'POSTED' && (
+                      <button type="button" onClick={() => handleReverse(p)} className="px-2 py-1 rounded border border-amber-200 bg-amber-50 text-amber-800 text-[11px] inline-flex items-center gap-1"><RotateCcw className="w-3 h-3" />Reverse</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

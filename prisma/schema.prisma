@@ -45,6 +45,9 @@ model Shop {
   purchaseReturns     PurchaseReturn[]
   salesInvoices       SalesInvoice[]
   salesReturns        SalesReturn[]
+  expenseCategories   ExpenseCategory[]
+  expenses            Expense[]
+  partyPayments       PartyPayment[]
 }
 
 model ShopMember {
@@ -150,6 +153,7 @@ model Party {
   ledgerEntries       PartyLedgerEntry[]
   purchaseBills       PurchaseBill[]
   salesInvoices       SalesInvoice[]
+  partyPayments       PartyPayment[]
 
   @@unique([shopId, gstin])
   @@index([shopId, partyType])
@@ -162,7 +166,7 @@ model PartyLedgerEntry {
   shopId            String
   partyId           String
   journalEntryId    String?
-  entryType         String        // OPENING_BALANCE | OPENING_REVERSAL | PURCHASE | PURCHASE_REVERSAL | PURCHASE_RETURN | SALE | SALES_RETURN
+  entryType         String        // OPENING_BALANCE | OPENING_REVERSAL | PURCHASE | PURCHASE_REVERSAL | PURCHASE_RETURN | SALE | SALES_RETURN | RECEIPT | PAYMENT | PAYMENT_REVERSAL
   voucherNo         String
   entryDate         DateTime      @default(now())
   description       String
@@ -323,6 +327,7 @@ model PurchaseBill {
   supplier               Party?             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
   items                  PurchaseBillItem[]
   returns                PurchaseReturn[]
+  paymentAllocations     PaymentAllocation[]
 
   @@unique([shopId, billNumber])
   @@unique([shopId, idempotencyKey])
@@ -451,6 +456,7 @@ model SalesInvoice {
   customer        Party?             @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items           SalesInvoiceItem[]
   returns         SalesReturn[]
+  paymentAllocations PaymentAllocation[]
 
   @@unique([shopId, invoiceNumber])
   @@unique([shopId, idempotencyKey])
@@ -539,4 +545,98 @@ model SalesReturnItem {
 
   @@index([salesReturnId])
   @@index([salesInvoiceItemId])
+}
+
+model ExpenseCategory {
+  id             String   @id @default(cuid())
+  shopId         String
+  name           String
+  classification String   @default("OPERATING_EXPENSE")
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  shop           Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, name])
+  @@index([shopId])
+}
+
+model Expense {
+  id                     String   @id @default(cuid())
+  shopId                 String
+  voucherNumber          String
+  expenseDate            DateTime @default(now())
+  classification         String   // OPERATING_EXPENSE | FINANCE_COST | CAPEX | OWNER_DRAWINGS | LOAN_PRINCIPAL
+  category               String
+  vendorName             String?
+  referenceNo            String?
+  description            String?
+  amountPaise            BigInt
+  gstPaise               BigInt   @default(0)
+  itcRecoverable         Boolean  @default(false)
+  totalPaise             BigInt
+  paymentMethod          String   // CASH | BANK | PAYABLE
+  status                 String   @default("POSTED") // POSTED | REVERSED
+  journalEntryId         String?
+  reversalJournalEntryId String?
+  reversalReason         String?
+  replacesExpenseId      String?
+  replacedByExpenseId    String?
+  idempotencyKey         String?
+  createdByUserId        String
+  createdAt              DateTime @default(now())
+  shop                   Shop     @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  @@unique([shopId, voucherNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, expenseDate])
+  @@index([shopId, classification])
+}
+
+model PartyPayment {
+  id                     String              @id @default(cuid())
+  shopId                 String
+  voucherNumber          String
+  paymentDate            DateTime            @default(now())
+  partyId                String
+  partyName              String
+  partyType              String              // CUSTOMER | SUPPLIER
+  direction              String              // RECEIPT (from customer) | PAYMENT (to supplier)
+  paymentMethod          String              // CASH | BANK
+  referenceNo            String?
+  amountPaise            BigInt
+  allocatedPaise         BigInt              @default(0)
+  unallocatedPaise       BigInt              @default(0) // Advance / on-account amount
+  notes                  String?
+  status                 String              @default("POSTED") // POSTED | REVERSED
+  journalEntryId         String?
+  reversalJournalEntryId String?
+  reversalReason         String?
+  idempotencyKey         String?
+  createdByUserId        String
+  createdAt              DateTime            @default(now())
+  shop                   Shop                @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  party                  Party               @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  allocations            PaymentAllocation[]
+
+  @@unique([shopId, voucherNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, paymentDate])
+  @@index([shopId, partyId])
+}
+
+model PaymentAllocation {
+  id             String        @id @default(cuid())
+  shopId         String
+  paymentId      String
+  salesInvoiceId String?
+  purchaseBillId String?
+  amountPaise    BigInt
+  createdAt      DateTime      @default(now())
+  payment        PartyPayment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  purchaseBill   PurchaseBill? @relation(fields: [purchaseBillId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, salesInvoiceId])
+  @@index([shopId, purchaseBillId])
+  @@index([paymentId])
 }
