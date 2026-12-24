@@ -115,3 +115,94 @@ export const updateProductSchema = z.object({
   minStock: qtySchema.optional(),
   isActive: z.boolean().optional(),
 });
+
+export const PARTY_TYPES = ['CUSTOMER', 'SUPPLIER', 'BOTH'] as const;
+export const OPENING_DIRECTIONS = ['NONE', 'RECEIVABLE', 'PAYABLE'] as const;
+
+export function normalizeIndianMobile(input: string): string {
+  const compact = input.replace(/[\s-]/g, '').trim();
+  if (!compact) return '';
+  if (compact.startsWith('+91')) return compact.slice(3);
+  if (compact.length === 12 && compact.startsWith('91')) return compact.slice(2);
+  return compact;
+}
+
+const optionalMobileSchema = z
+  .string()
+  .trim()
+  .optional()
+  .default('')
+  .transform((v) => normalizeIndianMobile(v))
+  .refine((v) => !v || /^[6-9]\d{9}$/.test(v), 'Enter a valid 10-digit Indian mobile number.');
+
+const optionalEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .optional()
+  .default('')
+  .refine((v) => !v || z.string().email().safeParse(v).success, 'Enter a valid email address.');
+
+const optionalGstinSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .optional()
+  .default('')
+  .refine((v) => !v || GSTIN_REGEX.test(v), 'Enter a valid 15-character GSTIN or leave blank.');
+
+const optionalDateSchema = z
+  .string()
+  .trim()
+  .optional()
+  .default('')
+  .refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Opening balance date must be YYYY-MM-DD.');
+
+export const createPartySchema = z
+  .object({
+    partyType: z.enum(PARTY_TYPES),
+    name: z.string().trim().min(2, 'Contact name is required.').max(120),
+    businessName: z.string().trim().max(150).optional().default(''),
+    mobile: optionalMobileSchema,
+    email: optionalEmailSchema,
+    address: z.string().trim().max(300).optional().default(''),
+    state: z.string().trim().max(80).optional().default(''),
+    gstin: optionalGstinSchema,
+    creditLimit: moneySchema.optional().default('0'),
+    paymentTermsDays: z.coerce.number().int().min(0).max(365).optional().default(0),
+    notes: z.string().trim().max(400).optional().default(''),
+    openingBalanceAmount: moneySchema.optional().default('0'),
+    openingBalanceDirection: z.enum(OPENING_DIRECTIONS).optional().default('NONE'),
+    openingBalanceDate: optionalDateSchema,
+  })
+  .refine(
+    (d) => !(Number(d.openingBalanceAmount) > 0 && d.openingBalanceDirection === 'NONE'),
+    'Select Receivable (To Receive) or Payable (To Pay) for a non-zero opening balance.'
+  );
+
+export const updatePartySchema = z
+  .object({
+    partyType: z.enum(PARTY_TYPES).optional(),
+    name: z.string().trim().min(2, 'Contact name is required.').max(120).optional(),
+    businessName: z.string().trim().max(150).optional(),
+    mobile: optionalMobileSchema.optional(),
+    email: optionalEmailSchema.optional(),
+    address: z.string().trim().max(300).optional(),
+    state: z.string().trim().max(80).optional(),
+    gstin: optionalGstinSchema.optional(),
+    creditLimit: moneySchema.optional(),
+    paymentTermsDays: z.coerce.number().int().min(0).max(365).optional(),
+    notes: z.string().trim().max(400).optional(),
+    openingBalanceAmount: moneySchema.optional(),
+    openingBalanceDirection: z.enum(OPENING_DIRECTIONS).optional(),
+    openingBalanceDate: optionalDateSchema.optional(),
+  })
+  .refine(
+    (d) =>
+      !(
+        d.openingBalanceAmount !== undefined &&
+        Number(d.openingBalanceAmount) > 0 &&
+        d.openingBalanceDirection === 'NONE'
+      ),
+    'Select Receivable (To Receive) or Payable (To Pay) for a non-zero opening balance.'
+  );

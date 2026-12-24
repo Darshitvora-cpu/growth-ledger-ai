@@ -33,6 +33,8 @@ model Shop {
   auditLogs         AuditLog[]
   productCategories ProductCategory[]
   products          Product[]
+  parties           Party[]
+  partyLedgerEntries PartyLedgerEntry[]
 }
 
 model ShopMember {
@@ -105,4 +107,60 @@ model Product {
   @@unique([shopId, barcode])
   @@index([shopId, name])
   @@index([shopId, categoryName])
+}
+
+model Party {
+  id                  String             @id @default(cuid())
+  shopId              String
+  partyType           String             // CUSTOMER | SUPPLIER | BOTH
+  name                String
+  businessName        String?
+  mobile              String?
+  email               String?
+  address             String?
+  state               String?
+  gstin               String?
+  creditLimitPaise    BigInt             @default(0)
+  paymentTermsDays    Int                @default(0)
+  notes               String?
+  openingBalancePaise BigInt             @default(0) // +ve = Receivable (DR), -ve = Payable (CR)
+  openingBalanceDate  DateTime?
+  currentBalancePaise BigInt             @default(0) // +ve = Receivable (DR), -ve = Payable (CR)
+  isActive            Boolean            @default(true)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  shop                Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  ledgerEntries       PartyLedgerEntry[]
+
+  @@unique([shopId, gstin])
+  @@index([shopId, partyType])
+  @@index([shopId, name])
+  @@index([shopId, mobile])
+}
+
+model PartyLedgerEntry {
+  id                String   @id @default(cuid())
+  shopId            String
+  partyId           String
+  entryType         String   // OPENING_BALANCE | OPENING_REVERSAL
+  voucherNo         String
+  entryDate         DateTime @default(now())
+  description       String
+  partyAccountCode  String   // 1200 Accounts Receivable | 2100 Accounts Payable
+  offsetAccountCode String   // 3999 Opening Balance Adjustment
+  partyDebitPaise   BigInt   @default(0)
+  partyCreditPaise  BigInt   @default(0)
+  offsetDebitPaise  BigInt   @default(0)
+  offsetCreditPaise BigInt   @default(0)
+  isOpening         Boolean  @default(false)
+  isReversed        Boolean  @default(false)
+  reversedEntryId   String?
+  createdByUserId   String?
+  createdAt         DateTime @default(now())
+  shop              Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  party             Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, voucherNo])
+  @@index([shopId, partyId, entryDate])
+  @@index([partyId, isOpening, isReversed])
 }

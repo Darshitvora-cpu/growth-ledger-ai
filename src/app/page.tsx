@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Store, ShieldCheck, Users, LogOut, UserPlus, Mic, Sparkles } from 'lucide-react';
 import { getRoleDescription, hasPermission, SHOP_ROLES } from '@/lib/permissions';
 import ProductCatalogueSection from '@/components/ProductCatalogueSection';
+import PartiesAndLedgerSection from '@/components/PartiesAndLedgerSection';
 
 interface UserDto {
   id: string;
@@ -408,13 +409,13 @@ export default function HomePage() {
         <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-semibold">
-              Stage 1 + Milestone 2A Active — Product Catalogue Ready
+              Stage 1 + Milestones 2A &amp; 2B Active — Catalogue, Customers &amp; Suppliers Ready
             </span>
             <h1 className="text-base font-bold mt-1">
               {shop.name} ({shop.state})
             </h1>
             <p className="text-xs text-slate-600">
-              Next Milestones: Customers &amp; Suppliers (2B) → Stock Movements (2C) → Ledger (2D) → AI Voice (Stages 4–5).
+              Next Milestones: Stock Movements (2C) → Double-Entry Ledger (2D) → AI Voice (Stages 4–5).
             </p>
           </div>
           <button
@@ -509,9 +510,11 @@ export default function HomePage() {
 
         <ProductCatalogueSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
 
+        <PartiesAndLedgerSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
+
         <section className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Milestone 2A complete (Product Catalogue). Pending approval for Milestone 2B (Customers &amp; Suppliers).</span>
+          <span>Milestone 2B complete (Customers, Suppliers &amp; Ledgers). Pending approval for Milestone 2C (Inventory Movements &amp; FIFO/Weighted Average).</span>
         </section>
       </main>
     </div>

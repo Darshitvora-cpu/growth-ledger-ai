@@ -8,6 +8,14 @@ export function rupeesToPaise(input: string | number): bigint {
   return BigInt(whole) * 100n + BigInt((frac + '00').slice(0, 2));
 }
 
+export function paiseToRupeesInput(paise: bigint | string): string {
+  const val = typeof paise === 'bigint' ? paise : BigInt(paise);
+  const abs = val < 0n ? -val : val;
+  const whole = abs / 100n;
+  const frac = String(abs % 100n).padStart(2, '0');
+  return `${whole}.${frac}`;
+}
+
 export function formatINR(paise: bigint | number): string {
   const val = typeof paise === 'bigint' ? paise : BigInt(Math.round(paise));
   const neg = val < 0n;
@@ -41,4 +49,16 @@ export function getStockAlertStatus(currentMilli: bigint, minMilli: bigint): Sto
   if (currentMilli <= 0n) return 'OUT_OF_STOCK';
   if (minMilli > 0n && currentMilli <= minMilli) return 'LOW_STOCK';
   return 'IN_STOCK';
+}
+
+export type BalanceDirection = 'RECEIVABLE' | 'PAYABLE' | 'SETTLED';
+
+export function formatPartyBalance(signedPaise: bigint | string): {
+  text: string;
+  direction: BalanceDirection;
+} {
+  const val = typeof signedPaise === 'bigint' ? signedPaise : BigInt(signedPaise);
+  if (val > 0n) return { text: `${formatINR(val)} DR`, direction: 'RECEIVABLE' };
+  if (val < 0n) return { text: `${formatINR(-val)} CR`, direction: 'PAYABLE' };
+  return { text: '₹0.00', direction: 'SETTLED' };
 }
