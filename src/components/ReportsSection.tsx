@@ -40,7 +40,14 @@ interface ReportPayload {
 
 export default function ReportsSection({ shopId, role }: { shopId: string; role: string }) {
   const canView = hasPermission(role, 'REPORTS_PROFIT_READ');
-  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'>('monthly');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom'>('monthly');
+  const [fromDate, setFromDate] = useState(todayStr);
+  const [toDate, setToDate] = useState(todayStr);
+  const [appliedRange, setAppliedRange] = useState<{ from: string; to: string }>({
+    from: todayStr,
+    to: todayStr,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [report, setReport] = useState<ReportPayload | null>(null);
@@ -50,17 +57,33 @@ export default function ReportsSection({ shopId, role }: { shopId: string; role:
       setLoading(false);
       return;
     }
+    if (period === 'custom') {
+      if (!appliedRange.from || !appliedRange.to) {
+        setError('Please select both From Date and To Date.');
+        setLoading(false);
+        return;
+      }
+      if (appliedRange.from > appliedRange.to) {
+        setError('From Date cannot be after To Date.');
+        setLoading(false);
+        return;
+      }
+    }
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`/api/reports?period=${period}`, { cache: 'no-store' });
+      const qs =
+        period === 'custom'
+          ? `period=custom&from=${encodeURIComponent(appliedRange.from)}&to=${encodeURIComponent(appliedRange.to)}`
+          : `period=${period}`;
+      const res = await fetch(`/api/reports?${qs}`, { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) setError(data.error || 'Could not load report.');
       else setReport(data);
     } finally {
       setLoading(false);
     }
-  }, [canView, period]);
+  }, [canView, period, appliedRange]);
 
   useEffect(() => {
     loadReport();
@@ -76,7 +99,7 @@ export default function ReportsSection({ shopId, role }: { shopId: string; role:
           <h2 className="text-sm font-bold">Financial Reports &amp; Profit / Loss</h2>
         </div>
         <div className="flex flex-wrap gap-1 text-[11px] font-semibold">
-          {(['daily', 'weekly', 'monthly', 'quarterly', 'yearly'] as const).map((p) => (
+          {(['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'custom'] as const).map((p) => (
             <button
               key={p}
               type="button"
@@ -90,6 +113,47 @@ export default function ReportsSection({ shopId, role }: { shopId: string; role:
           ))}
         </div>
       </div>
+
+      {period === 'custom' && (
+        <div className="flex flex-wrap items-end gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold text-slate-600">From Date</span>
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              className="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold text-slate-600">To Date</span>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              className="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              if (!fromDate || !toDate) {
+                setError('Please select both From Date and To Date.');
+                return;
+              }
+              if (fromDate > toDate) {
+                setError('From Date cannot be after To Date.');
+                return;
+              }
+              setError('');
+              setAppliedRange({ from: fromDate, to: toDate });
+            }}
+            className="px-3 py-1.5 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700"
+          >
+            Apply
+          </button>
+        </div>
+      )}
 
       {error && <div className="p-2.5 rounded-lg bg-red-50 text-red-700 text-xs">{error}</div>}
       {loading || !report ? (
