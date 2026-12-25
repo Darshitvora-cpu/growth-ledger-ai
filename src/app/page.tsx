@@ -45,6 +45,7 @@ interface AuditDto {
 
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
+  const [dataRefreshKey, setDataRefreshKey] = useState(0);
   const [user, setUser] = useState<UserDto | null>(null);
   const [shop, setShop] = useState<ShopDto | null>(null);
   const [role, setRole] = useState<string>('');
@@ -77,8 +78,8 @@ export default function HomePage() {
   const [sPass, setSPass] = useState('');
   const [sRole, setSRole] = useState('CASHIER');
 
-  const loadState = useCallback(async () => {
-    setLoading(true);
+  const loadState = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const me = await (await fetch('/api/auth/me', { cache: 'no-store' })).json();
       if (!me.user) {
@@ -100,9 +101,14 @@ export default function HomePage() {
         setAuditLogs(data.auditLogs ?? []);
       }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
+
+  const handleAssistantDataChanged = useCallback(() => {
+    setDataRefreshKey((k) => k + 1);
+    void loadState(true);
+  }, [loadState]);
 
   useEffect(() => {
     loadState();
@@ -426,7 +432,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        <VoiceAssistantSection defaultLanguage={shop.language} onDataChanged={loadState} />
+        <VoiceAssistantSection
+          defaultLanguage={shop.language}
+          onDataChanged={handleAssistantDataChanged}
+        />
 
         {error && (
           <div role="alert" className="p-3 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">
@@ -508,29 +517,31 @@ export default function HomePage() {
           )}
         </section>
 
-        <ProductCatalogueSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
+        <ProductCatalogueSection key={`products-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
 
-        <PartiesAndLedgerSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
+        <PartiesAndLedgerSection key={`parties-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
 
         <PurchasesSection
+          key={`purchases-${dataRefreshKey}`}
           shopId={shop.id}
           shopState={shop.state}
           role={role}
-          onAuditRefresh={loadState}
+          onAuditRefresh={() => loadState(true)}
         />
 
         <SalesPosSection
+          key={`sales-${dataRefreshKey}`}
           shopId={shop.id}
           shopState={shop.state}
           role={role}
-          onAuditRefresh={loadState}
+          onAuditRefresh={() => loadState(true)}
         />
 
-        <ExpensesSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
+        <ExpensesSection key={`expenses-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
 
-        <PaymentsSection shopId={shop.id} role={role} onAuditRefresh={loadState} />
+        <PaymentsSection key={`payments-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
 
-        <ReportsSection shopId={shop.id} role={role} />
+        <ReportsSection key={`reports-${dataRefreshKey}`} shopId={shop.id} role={role} />
 
         <section className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />

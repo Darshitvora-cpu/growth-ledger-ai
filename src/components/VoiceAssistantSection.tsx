@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bot,
   CheckCircle2,
@@ -13,11 +13,15 @@ import {
 } from 'lucide-react';
 import { VOICE_LANGUAGES } from '@/lib/assistant/languages';
 
+interface SpeechRecognitionErrorEventLike {
+  error?: string;
+}
+
 interface SpeechRecognitionLike {
   lang: string;
   interimResults: boolean;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((e: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -79,12 +83,74 @@ export default function VoiceAssistantSection({
 
   const activeLangMeta = VOICE_LANGUAGES.find((l) => l.code === lang) ?? VOICE_LANGUAGES[0];
 
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop();
+      } catch {}
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  function findBestVoice(bcp47: string): SpeechSynthesisVoice | null {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return null;
+    const target = bcp47.toLowerCase();
+    const prefix = target.split('-')[0];
+    return (
+      voices.find((v) => v.lang.toLowerCase() === target) ??
+      voices.find((v) => v.lang.toLowerCase().startsWith(`${prefix}-`) || v.lang.toLowerCase() === prefix) ??
+      null
+    );
+  }
+
   function speakText(text: string, bcp47: string) {
-    if (!speakReplies || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = bcp47;
-    window.speechSynthesis.speak(u);
+    if (!speakReplies) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setVoiceNote('Spoken replies (TTS) are not supported in this browser. Text reply is shown above.');
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices();
+      const matchedVoice = findBestVoice(bcp47);
+      if (voices.length > 0 && !matchedVoice) {
+        setVoiceNote(
+          `No spoken voice for ${bcp47} is installed in this browser. Showing text reply instead.`
+        );
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = matchedVoice?.lang || bcp47;
+      if (matchedVoice) u.voice = matchedVoice;
+      u.onerror = () => {
+        setVoiceNote('Could not play spoken reply. Check device audio; text reply is shown above.');
+      };
+      window.speechSynthesis.speak(u);
+    } catch {
+      setVoiceNote('Could not play spoken reply. Text reply is shown above.');
+    }
+  }
+
+  function getSpeechErrorMessage(errorCode?: string): string {
+    switch (errorCode) {
+      case 'not-allowed':
+      case 'service-not-allowed':
+        return 'Microphone permission denied. Allow mic access in browser settings or type your command below.';
+      case 'no-speech':
+        return 'No speech detected. Tap Speak and try again, or type below.';
+      case 'audio-capture':
+        return 'No working microphone found. Check mic connection or type below.';
+      case 'network':
+        return 'Speech recognition network error. Check internet or type your command below.';
+      case 'aborted':
+        return 'Voice capture stopped.';
+      default:
+        return 'Could not capture audio. Check microphone permissions or type below.';
+    }
   }
 
   async function sendQuery(rawText: string, modeOverride?: 'TEXT' | 'VOICE') {
@@ -105,7 +171,7 @@ export default function VoiceAssistantSection({
           inputMode: modeOverride ?? inputMode,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       const replyText = data.answer || data.error || 'Could not process command.';
       setTurns((prev) => [
         ...prev,
@@ -120,6 +186,16 @@ export default function VoiceAssistantSection({
         },
       ]);
       speakText(data.spokenSummary || replyText, data.bcp47 || activeLangMeta.bcp47);
+    } catch {
+      setInput(message);
+      setTurns((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          text: 'Network error: could not reach the server. Your command is restored below — please retry.',
+        },
+      ]);
     } finally {
       setBusy(false);
       setInputMode('TEXT');
@@ -131,7 +207,7 @@ export default function VoiceAssistantSection({
     setBusy(true);
     try {
       const res = await fetch(`/api/assistant/drafts/${draftId}/confirm`, { method: 'POST' });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setTurns((prev) =>
           prev.map((t) => (t.id === turnId ? { ...t, draftState: 'CONFIRMED' } : t))
@@ -153,6 +229,15 @@ export default function VoiceAssistantSection({
           },
         ]);
       }
+    } catch {
+      setTurns((prev) => [
+        ...prev,
+        {
+          id: `e-${Date.now()}`,
+          role: 'assistant',
+          text: 'Network error while confirming. Draft remains pending — please check your records before retrying.',
+        },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -163,6 +248,7 @@ export default function VoiceAssistantSection({
     setBusy(true);
     try {
       const res = await fetch(`/api/assistant/drafts/${draftId}/cancel`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setTurns((prev) =>
           prev.map((t) => (t.id === turnId ? { ...t, draftState: 'CANCELLED' } : t))
@@ -171,16 +257,47 @@ export default function VoiceAssistantSection({
           ...prev,
           { id: `x-${Date.now()}`, role: 'assistant', text: 'Draft cancelled. Nothing was posted.' },
         ]);
+      } else {
+        setTurns((prev) => [
+          ...prev,
+          {
+            id: `xe-${Date.now()}`,
+            role: 'assistant',
+            text: `Could not cancel draft: ${data.error || 'Unknown error.'}`,
+          },
+        ]);
       }
+    } catch {
+      setTurns((prev) => [
+        ...prev,
+        {
+          id: `xe-${Date.now()}`,
+          role: 'assistant',
+          text: 'Network error while cancelling draft. Please retry.',
+        },
+      ]);
     } finally {
       setBusy(false);
     }
   }
 
+  function handleLanguageChange(nextLang: 'hi' | 'gu' | 'en') {
+    if (listening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+      setListening(false);
+    }
+    setLang(nextLang);
+    setVoiceNote('');
+  }
+
   function toggleVoice() {
     setVoiceNote('');
     if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
+      try {
+        recognitionRef.current.stop();
+      } catch {}
       setListening(false);
       return;
     }
@@ -191,26 +308,37 @@ export default function VoiceAssistantSection({
       );
       return;
     }
-    const rec = new SpeechRec();
-    rec.lang = activeLangMeta.bcp47;
-    rec.interimResults = false;
-    rec.onresult = (e) => {
-      const transcript = e.results?.[0]?.[0]?.transcript ?? '';
-      if (transcript) {
-        // Edit-before-send safety: populate input so shopkeeper can verify numbers/names!
-        setInput(transcript);
-        setInputMode('VOICE');
-        setVoiceNote('Transcript captured. Review the text below and tap Send.');
-      }
-    };
-    rec.onerror = () => {
+    try {
+      const rec = new SpeechRec();
+      rec.lang = activeLangMeta.bcp47;
+      rec.interimResults = false;
+      rec.onresult = (e) => {
+        const transcript = e.results?.[0]?.[0]?.transcript ?? '';
+        if (transcript) {
+          // Edit-before-send safety: populate input so shopkeeper can verify numbers/names!
+          setInput(transcript);
+          setInputMode('VOICE');
+          setVoiceNote('Transcript captured. Review the text below and tap Send.');
+        } else {
+          setVoiceNote('No speech captured. Tap Speak to try again, or type below.');
+        }
+      };
+      rec.onerror = (e) => {
+        setListening(false);
+        setVoiceNote(getSpeechErrorMessage(e?.error));
+      };
+      rec.onend = () => {
+        recognitionRef.current = null;
+        setListening(false);
+      };
+      recognitionRef.current = rec;
+      setListening(true);
+      rec.start();
+    } catch {
+      recognitionRef.current = null;
       setListening(false);
-      setVoiceNote('Could not capture audio. Check mic permission or type below.');
-    };
-    rec.onend = () => setListening(false);
-    recognitionRef.current = rec;
-    setListening(true);
-    rec.start();
+      setVoiceNote('Could not start microphone. Check mic permissions in browser settings or type below.');
+    }
   }
 
   return (
@@ -231,7 +359,7 @@ export default function VoiceAssistantSection({
           <select
             aria-label="Assistant Language"
             value={lang}
-            onChange={(e) => setLang(e.target.value as 'hi' | 'gu' | 'en')}
+            onChange={(e) => handleLanguageChange(e.target.value as 'hi' | 'gu' | 'en')}
             className="border border-slate-300 rounded-lg px-2 py-1.5 bg-white"
           >
             <option value="hi">Hindi / Hinglish</option>
@@ -349,7 +477,8 @@ export default function VoiceAssistantSection({
         <button
           type="button"
           onClick={toggleVoice}
-          aria-label="Tap to Speak"
+          aria-label={listening ? 'Stop listening' : 'Tap to Speak'}
+          aria-pressed={listening}
           className={`px-3 py-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 min-h-[44px] ${
             listening
               ? 'border-red-500 bg-red-50 text-red-700 animate-pulse'
