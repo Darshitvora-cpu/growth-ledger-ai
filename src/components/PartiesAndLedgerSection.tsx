@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { BookOpen, Building2, Pencil, Plus, Search, Users, X } from 'lucide-react';
+import { BookOpen, Building2, MessageCircle, Pencil, Plus, Search, Users, X } from 'lucide-react';
 import { formatINR, formatPartyBalance, paiseToRupeesInput } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
 import { PARTY_TYPES } from '@/lib/validation';
@@ -106,6 +106,34 @@ export default function PartiesAndLedgerSection({
   const [balanceFilter, setBalanceFilter] = useState<'ALL' | 'RECEIVABLE' | 'PAYABLE' | 'SETTLED'>(
     'ALL'
   );
+  const [waLoading, setWaLoading] = useState(false);
+  const [waPreview, setWaPreview] = useState<{
+    messageText: string;
+    recipientName: string;
+    url: string;
+    recipientPhone: string | null;
+    missingPhone: boolean;
+  } | null>(null);
+
+  async function openWhatsAppPreview(
+    kind: 'CUSTOMER_REMINDER' | 'SUPPLIER_REMINDER',
+    partyId: string
+  ) {
+    setWaLoading(true);
+    try {
+      const res = await fetch('/api/whatsapp/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, partyId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setWaPreview(data);
+      }
+    } finally {
+      setWaLoading(false);
+    }
+  }
 
   // Add / Edit form state
   const [showForm, setShowForm] = useState(false);
@@ -906,6 +934,26 @@ export default function PartiesAndLedgerSection({
                             Ledger
                           </button>
                         )}
+                        {canViewLedger &&
+                          bal &&
+                          (bal.direction === 'RECEIVABLE' || bal.direction === 'PAYABLE') && (
+                            <button
+                              type="button"
+                              disabled={waLoading}
+                              onClick={() =>
+                                openWhatsAppPreview(
+                                  bal.direction === 'RECEIVABLE'
+                                    ? 'CUSTOMER_REMINDER'
+                                    : 'SUPPLIER_REMINDER',
+                                  p.id
+                                )
+                              }
+                              className="px-2 py-1 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-emerald-100"
+                            >
+                              <MessageCircle className="w-3 h-3" />
+                              WhatsApp
+                            </button>
+                          )}
                         {canManage && (
                           <button
                             type="button"
@@ -923,6 +971,49 @@ export default function PartiesAndLedgerSection({
               })}
             </tbody>
           </table>
+        </div>
+      )}
+      {waPreview && (
+        <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-emerald-900">
+              WhatsApp Reminder Preview — {waPreview.recipientName}
+              {waPreview.recipientPhone ? ` (+${waPreview.recipientPhone})` : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => setWaPreview(null)}
+              className="text-slate-500 hover:text-slate-800"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {waPreview.missingPhone && (
+            <p className="text-[11px] text-amber-800 bg-amber-100 px-2.5 py-1.5 rounded">
+              No mobile number saved for this party. WhatsApp will open so you can pick the contact.
+            </p>
+          )}
+          <pre className="whitespace-pre-wrap font-sans text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-800">
+            {waPreview.messageText}
+          </pre>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setWaPreview(null)}
+              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+            >
+              Cancel
+            </button>
+            <a
+              href={waPreview.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 inline-flex items-center gap-1"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              Open WhatsApp
+            </a>
+          </div>
         </div>
       )}
     </section>

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Barcode,
   Eye,
+  MessageCircle,
   Plus,
   Receipt,
   RotateCcw,
@@ -147,6 +148,36 @@ export default function SalesPosSection({
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState('');
+  const [waLoading, setWaLoading] = useState(false);
+  const [waPreview, setWaPreview] = useState<{
+    messageText: string;
+    recipientName: string;
+    url: string;
+    recipientPhone: string | null;
+    missingPhone: boolean;
+  } | null>(null);
+
+  async function openWhatsAppPreview(invoiceId: string) {
+    setWaLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/whatsapp/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'INVOICE', invoiceId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to build WhatsApp preview');
+        return;
+      }
+      setWaPreview(data);
+    } catch {
+      setError('Failed to build WhatsApp preview');
+    } finally {
+      setWaLoading(false);
+    }
+  }
 
   const [summary, setSummary] = useState<SalesSummaryDto>({
     invoiceCount: 0,
@@ -986,6 +1017,51 @@ export default function SalesPosSection({
         </div>
       )}
 
+      {/* WhatsApp Preview */}
+      {waPreview && (
+        <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-emerald-900">
+              WhatsApp Invoice Preview — {waPreview.recipientName}
+              {waPreview.recipientPhone ? ` (+${waPreview.recipientPhone})` : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => setWaPreview(null)}
+              className="text-slate-500 hover:text-slate-800"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {waPreview.missingPhone && (
+            <p className="text-[11px] text-amber-800 bg-amber-100 px-2.5 py-1.5 rounded">
+              No mobile number saved for this customer. WhatsApp will open so you can pick the contact.
+            </p>
+          )}
+          <pre className="whitespace-pre-wrap font-sans text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-800">
+            {waPreview.messageText}
+          </pre>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setWaPreview(null)}
+              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+            >
+              Cancel
+            </button>
+            <a
+              href={waPreview.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 inline-flex items-center gap-1"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              Open WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
+
       {/* Invoice History */}
       {loading ? (
         <p className="text-xs text-slate-500 py-4 text-center">Loading sales invoices...</p>
@@ -1033,6 +1109,15 @@ export default function SalesPosSection({
                     >
                       <Eye className="w-3 h-3" />
                       Details
+                    </button>
+                    <button
+                      type="button"
+                      disabled={waLoading}
+                      onClick={() => openWhatsAppPreview(inv.id)}
+                      className="px-2 py-1 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px] font-semibold inline-flex items-center gap-1"
+                    >
+                      <MessageCircle className="w-3 h-3" />
+                      WhatsApp
                     </button>
                     {canBill && inv.status === 'POSTED' && (
                       <button

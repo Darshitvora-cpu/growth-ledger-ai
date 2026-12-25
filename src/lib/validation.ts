@@ -391,3 +391,18 @@ export const assistantQuerySchema = z.object({
   language: z.string().trim().min(2).max(10).optional(),
   inputMode: z.enum(['TEXT', 'VOICE']).default('TEXT'),
 });
+
+export const whatsappPreviewSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('INVOICE'),
+    invoiceId: z.string().trim().min(1, 'Invoice ID is required.'),
+  }),
+  z.object({
+    kind: z.literal('CUSTOMER_REMINDER'),
+    partyId: z.string().trim().min(1, 'Customer ID is required.'),
+  }),
+  z.object({
+    kind: z.literal('SUPPLIER_REMINDER'),
+    partyId: z.string().trim().min(1, 'Supplier ID is required.'),
+  }),
+]);
