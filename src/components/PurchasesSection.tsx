@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Eye, Pencil, Plus, RotateCcw, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { formatINR, formatQty, paiseToRupeesInput } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
+import BarcodeScannerModal from '@/components/BarcodeScannerModal';
 
 interface SupplierOption {
   id: string;
@@ -151,6 +152,7 @@ export default function PurchasesSection({
   const [fBankPaid, setFBankPaid] = useState('0');
   const [fNotes, setFNotes] = useState('');
   const [fReason, setFReason] = useState('');
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [fLines, setFLines] = useState<DraftLine[]>([
     { productId: '', quantity: '1', unitCostExGst: '', batchNumber: '', expiryDate: '' },
   ]);
@@ -614,18 +616,27 @@ export default function PurchasesSection({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-slate-700 dark:text-slate-200">Line Items (Ex-GST Unit Cost)</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setFLines((prev) => [
-                    ...prev,
-                    { productId: '', quantity: '1', unitCostExGst: '', batchNumber: '', expiryDate: '' },
-                  ])
-                }
-                className="text-blue-600 font-semibold hover:underline"
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setScannerOpen(true)}
+                  className="px-2.5 py-1 rounded border border-blue-200 bg-blue-50 text-blue-800 font-semibold"
+                >
+                  Scan Barcode
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFLines((prev) => [
+                      ...prev,
+                      { productId: '', quantity: '1', unitCostExGst: '', batchNumber: '', expiryDate: '' },
+                    ])
+                  }
+                  className="text-blue-600 font-semibold hover:underline"
               >
                 + Add Line
               </button>
+              </div>
             </div>
             {fLines.map((line, idx) => (
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
@@ -977,6 +988,46 @@ export default function PurchasesSection({
           </table>
         </div>
       )}
+      <BarcodeScannerModal
+        open={scannerOpen}
+        title="Scan Barcode for Purchase"
+        onClose={() => setScannerOpen(false)}
+        onDetected={(code) => {
+          void fetch(`/api/products/barcode/${encodeURIComponent(code)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              if (d?.product) {
+                setFLines((prev) => {
+                  const idx = prev.findIndex((l) => l.productId === d.product.id);
+                  if (idx >= 0) {
+                    const copy = [...prev];
+                    copy[idx] = {
+                      ...copy[idx],
+                      quantity: String(Number(copy[idx].quantity || '0') + 1),
+                    };
+                    return copy;
+                  }
+                  const emptyIdx = prev.findIndex((l) => !l.productId);
+                  const newLine = {
+                    productId: d.product.id,
+                    quantity: '1',
+                    unitCostExGst: paiseToRupeesInput(BigInt(d.product.purchasePricePaise)),
+                    batchNumber: '',
+                    expiryDate: '',
+                  };
+                  if (emptyIdx >= 0) {
+                    const copy = [...prev];
+                    copy[emptyIdx] = newLine;
+                    return copy;
+                  }
+                  return [...prev, newLine];
+                });
+              } else {
+                setError(`No product found for barcode ${code}`);
+              }
+            });
+        }}
+      />
     </section>
   );
 }
