@@ -105,6 +105,25 @@ export default function HomePage() {
   const [sPass, setSPass] = useState('');
   const [sRole, setSRole] = useState('CASHIER');
 
+  useEffect(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('gl_theme') : null;
+    if (saved === 'dark' || saved === 'light') {
+      setTheme(saved);
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'dashboard' && shop && hasPermission(role, 'REPORTS_PROFIT_READ')) {
+      fetch('/api/reports?period=daily', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d) setDashReport(d);
+        })
+        .catch(() => {});
+    }
+  }, [activeTab, shop, role, dataRefreshKey]);
+
   const loadState = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
@@ -417,14 +436,6 @@ export default function HomePage() {
   const canManageStaff = hasPermission(role, 'STAFF_MANAGE');
   const canViewReports = hasPermission(role, 'REPORTS_PROFIT_READ');
 
-  useEffect(() => {
-    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('gl_theme') : null;
-    if (saved === 'dark' || saved === 'light') {
-      setTheme(saved);
-      document.documentElement.classList.toggle('dark', saved === 'dark');
-    }
-  }, []);
-
   function toggleTheme() {
     const next = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
@@ -433,17 +444,6 @@ export default function HomePage() {
       document.documentElement.classList.toggle('dark', next === 'dark');
     }
   }
-
-  useEffect(() => {
-    if (activeTab === 'dashboard' && shop && canViewReports) {
-      fetch('/api/reports?period=daily', { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
-          if (d) setDashReport(d);
-        })
-        .catch(() => {});
-    }
-  }, [activeTab, shop, canViewReports, dataRefreshKey]);
 
   const navItems: Array<{
     id: 'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'more';

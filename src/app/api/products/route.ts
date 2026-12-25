@@ -61,6 +61,7 @@ export async function POST(request: Request) {
           sellingPricePaise: product.sellingPricePaise.toString(),
           openingStockMilli: product.openingStockMilli.toString(),
           currentStockMilli: product.currentStockMilli.toString(),
+          stockValuePaise: product.stockValuePaise.toString(),
           minStockMilli: product.minStockMilli.toString(),
         },
       },
