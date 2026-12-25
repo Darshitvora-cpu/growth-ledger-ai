@@ -20,6 +20,14 @@ interface OpenDoc {
   openBalancePaise: string;
 }
 
+interface PaymentAllocationDto {
+  id: string;
+  salesInvoiceId: string | null;
+  purchaseBillId: string | null;
+  documentNumber: string;
+  amountPaise: string;
+}
+
 interface PaymentDto {
   id: string;
   voucherNumber: string;
@@ -32,6 +40,7 @@ interface PaymentDto {
   allocatedPaise: string;
   unallocatedPaise: string;
   status: string;
+  allocations?: PaymentAllocationDto[];
 }
 
 export default function PaymentsSection({
@@ -57,6 +66,46 @@ export default function PaymentsSection({
   const [payments, setPayments] = useState<PaymentDto[]>([]);
   const [allocatingPayment, setAllocatingPayment] = useState<PaymentDto | null>(null);
   const [allocAmounts, setAllocAmounts] = useState<Record<string, string>>({});
+  const [reversingAlloc, setReversingAlloc] = useState<{
+    allocation: PaymentAllocationDto;
+    voucherNumber: string;
+  } | null>(null);
+  const [reverseReason, setReverseReason] = useState('Allocated to wrong invoice');
+
+  async function handleConfirmReverseAllocation() {
+    if (!reversingAlloc) return;
+    if (reverseReason.trim().length < 2) {
+      setError('Please enter a reversal reason (at least 2 characters).');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch(
+        `/api/payments/allocations/${reversingAlloc.allocation.id}/reverse`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: reverseReason.trim() }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to reverse allocation');
+        return;
+      }
+      setNotice(
+        `Reversed allocation of ${formatINR(BigInt(reversingAlloc.allocation.amountPaise))} on ${reversingAlloc.allocation.documentNumber}.`
+      );
+      setReversingAlloc(null);
+      await loadData();
+      onAuditRefresh?.();
+    } catch {
+      setError('Failed to reverse allocation');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleConfirmAllocation() {
     if (!allocatingPayment) return;
@@ -317,6 +366,34 @@ export default function PaymentsSection({
                   <td className="py-2 pr-2">
                     <p className="font-mono font-semibold">{p.voucherNumber}</p>
                     <p className="text-[11px] text-slate-500">{p.paymentDate} • {p.direction} • {p.status}</p>
+                    {p.allocations && p.allocations.length > 0 && (
+                      <div className="mt-1 space-y-1">
+                        {p.allocations.map((a) => (
+                          <div
+                            key={a.id}
+                            className="flex items-center gap-2 text-[11px] bg-slate-50 border border-slate-200 rounded px-2 py-0.5"
+                          >
+                            <span className="font-mono font-semibold">{a.documentNumber}</span>
+                            <span className="tabular-nums text-slate-700">
+                              {formatINR(BigInt(a.amountPaise))}
+                            </span>
+                            <span className="text-emerald-700 font-semibold">ALLOCATED</span>
+                            {canWrite && p.status === 'POSTED' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReversingAlloc({ allocation: a, voucherNumber: p.voucherNumber });
+                                  setReverseReason('Allocated to wrong invoice');
+                                }}
+                                className="ml-auto text-amber-800 hover:underline font-semibold"
+                              >
+                                Reverse Allocation
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </td>
                   <td className="py-2 pr-2">{p.partyName}</td>
                   <td className="py-2 pr-2 text-right font-semibold tabular-nums">{formatINR(BigInt(p.amountPaise))}</td>
@@ -393,6 +470,42 @@ export default function PaymentsSection({
               className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60"
             >
               {busy ? 'Allocating...' : 'Confirm Allocation'}
+            </button>
+          </div>
+        </div>
+      )}
+      {reversingAlloc && (
+        <div className="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5 text-xs">
+          <p className="font-semibold text-amber-900">
+            Confirm Allocation Reversal — {reversingAlloc.voucherNumber}
+          </p>
+          <p className="text-amber-800">
+            Reverse {formatINR(BigInt(reversingAlloc.allocation.amountPaise))} allocated to{' '}
+            <span className="font-mono font-semibold">{reversingAlloc.allocation.documentNumber}</span>?
+            This restores the advance balance without reversing the entire payment or creating cash/bank movement.
+          </p>
+          <input
+            type="text"
+            value={reverseReason}
+            onChange={(e) => setReverseReason(e.target.value)}
+            placeholder="Reversal reason"
+            className="w-full border border-amber-300 rounded px-2.5 py-1.5 bg-white"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setReversingAlloc(null)}
+              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleConfirmReverseAllocation}
+              className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 disabled:opacity-60"
+            >
+              {busy ? 'Reversing...' : 'Confirm Reverse Allocation'}
             </button>
           </div>
         </div>

@@ -288,11 +288,18 @@ describe('Stage 5C: Advance Allocation & Reversal Integration Tests', () => {
     const allocRow = await prisma.paymentAllocation.findFirstOrThrow({
       where: { shopId: shopAId, paymentId: custAdvanceId, salesInvoiceId: inv2Id },
     });
+    const rbacRevRes = await callReverseAlloc(invStaffToken, allocRow.id, 'Unauthorized');
+    expect(rbacRevRes.status).toBe(403);
+
     const revRes = await callReverseAlloc(ownerToken, allocRow.id, 'Allocated to wrong invoice');
     expect(revRes.status).toBe(200);
     const revBody = await revRes.json();
     expect(revBody.restoredPaise).toBe('5000');
     expect(revBody.remainingUnallocatedPaise).toBe('10000');
+
+    // Duplicate reversal attempt returns 404
+    const dupRevRes = await callReverseAlloc(ownerToken, allocRow.id, 'Duplicate');
+    expect(dupRevRes.status).toBe(404);
 
     const invOpen = await getSalesInvoiceOpenBalances(prisma, shopAId, [inv1Id, inv2Id]);
     expect(invOpen.get(inv1Id)).toBe(0n);

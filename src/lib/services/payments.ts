@@ -350,7 +350,14 @@ export async function postPartyPaymentForShop(input: CreatePartyPaymentInput) {
           })),
         },
       },
-      include: { allocations: true },
+      include: {
+        allocations: {
+          include: {
+            salesInvoice: { select: { invoiceNumber: true } },
+            purchaseBill: { select: { billNumber: true } },
+          },
+        },
+      },
     });
 
     // Update PartyLedgerEntry (+ve DR Receivable, -ve CR Payable)
@@ -441,7 +448,14 @@ export async function reversePartyPaymentForShop(params: {
         reversalJournalEntryId,
         reversalReason: reason,
       },
-      include: { allocations: true },
+      include: {
+        allocations: {
+          include: {
+            salesInvoice: { select: { invoiceNumber: true } },
+            purchaseBill: { select: { billNumber: true } },
+          },
+        },
+      },
     });
 
     const origLedger = await tx.partyLedgerEntry.findFirst({
@@ -509,7 +523,14 @@ export async function listPartyPaymentsForShop(params: {
         ...(params.partyId ? { partyId: params.partyId } : {}),
         ...(params.direction && params.direction !== 'ALL' ? { direction: params.direction } : {}),
       },
-      include: { allocations: true },
+      include: {
+        allocations: {
+          include: {
+            salesInvoice: { select: { invoiceNumber: true } },
+            purchaseBill: { select: { billNumber: true } },
+          },
+        },
+      },
       orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }],
       take: 250,
     }),
@@ -591,6 +612,7 @@ export async function listPartyPaymentsForShop(params: {
         id: a.id,
         salesInvoiceId: a.salesInvoiceId,
         purchaseBillId: a.purchaseBillId,
+        documentNumber: a.salesInvoice?.invoiceNumber ?? a.purchaseBill?.billNumber ?? '—',
         amountPaise: a.amountPaise.toString(),
       })),
     })),
