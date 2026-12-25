@@ -1,7 +1,22 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Store, ShieldCheck, Users, LogOut, UserPlus, Sparkles } from 'lucide-react';
+import {
+  BarChart3,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Mic,
+  Moon,
+  Package,
+  Receipt,
+  ShieldCheck,
+  Store,
+  Sun,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { formatINR } from '@/lib/format';
 import { getRoleDescription, hasPermission, SHOP_ROLES } from '@/lib/permissions';
 import ProductCatalogueSection from '@/components/ProductCatalogueSection';
 import PartiesAndLedgerSection from '@/components/PartiesAndLedgerSection';
@@ -46,6 +61,18 @@ interface AuditDto {
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [dataRefreshKey, setDataRefreshKey] = useState(0);
+  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'more'>('assistant');
+  const [txSubTab, setTxSubTab] = useState<'sales' | 'purchases' | 'expenses' | 'payments'>('sales');
+  const [moreSubTab, setMoreSubTab] = useState<'reports' | 'parties' | 'team'>('reports');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [dashReport, setDashReport] = useState<{
+    sales?: { grossBillingPaise?: string; netSalesExGstPaise?: string };
+    purchases?: { netPurchasesExGstPaise?: string };
+    expenses?: { totalExpensesPaise?: string };
+    profitAndLoss?: { grossProfitPaise?: string; netProfitPaise?: string };
+    balances?: { receivablesPaise?: string; payablesPaise?: string };
+    inventoryValuation?: { totalValuePaise?: string };
+  } | null>(null);
   const [user, setUser] = useState<UserDto | null>(null);
   const [shop, setShop] = useState<ShopDto | null>(null);
   const [role, setRole] = useState<string>('');
@@ -388,166 +415,449 @@ export default function HomePage() {
   }
 
   const canManageStaff = hasPermission(role, 'STAFF_MANAGE');
+  const canViewReports = hasPermission(role, 'REPORTS_PROFIT_READ');
+
+  useEffect(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('gl_theme') : null;
+    if (saved === 'dark' || saved === 'light') {
+      setTheme(saved);
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+    }
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('gl_theme', next);
+      document.documentElement.classList.toggle('dark', next === 'dark');
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'dashboard' && shop && canViewReports) {
+      fetch('/api/reports?period=daily', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d) setDashReport(d);
+        })
+        .catch(() => {});
+    }
+  }, [activeTab, shop, canViewReports, dataRefreshKey]);
+
+  const navItems: Array<{
+    id: 'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'more';
+    label: string;
+    icon: React.ReactNode;
+  }> = [
+    { id: 'assistant', label: 'AI Assistant', icon: <Mic className="w-5 h-5" /> },
+    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
+    { id: 'transactions', label: 'Transactions', icon: <Receipt className="w-5 h-5" /> },
+    { id: 'inventory', label: 'Inventory', icon: <Package className="w-5 h-5" /> },
+    { id: 'more', label: 'More', icon: <Menu className="w-5 h-5" /> },
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 dark:text-slate-100 pb-20 md:pb-0">
+      <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-            <Store className="w-4 h-4" />
+          <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+            <Store className="w-5 h-5" />
           </div>
           <div>
             <p className="text-sm font-bold">{shop.name}</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {user.fullName} • {role} • {shop.costingMethod}
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={async () => {
-            await fetch('/api/auth/logout', { method: 'POST' });
-            await loadState();
-          }}
-          className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold inline-flex items-center gap-1.5"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <select
+            aria-label="Voice & UI Language"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs font-semibold"
+          >
+            <option value="hi">HI</option>
+            <option value="en">EN</option>
+            <option value="gu">GU</option>
+            <option value="mr">MR</option>
+            <option value="ta">TA</option>
+            <option value="te">TE</option>
+            <option value="bn">BN</option>
+          </select>
+          <button
+            type="button"
+            aria-label="Toggle theme"
+            onClick={toggleTheme}
+            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              await fetch('/api/auth/logout', { method: 'POST' });
+              await loadState();
+            }}
+            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Sign Out</span>
+          </button>
+        </div>
       </header>
 
-      <main className="max-w-4xl mx-auto p-4 flex flex-col gap-4">
-        {/* Stage 1 Status + Active AI Voice Assistant */}
-        <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-semibold">
-              Milestones 1–4 Active — Core Ledger, Inventory, POS &amp; AI Voice Assistant
-            </span>
-            <h1 className="text-base font-bold mt-1">
-              {shop.name} ({shop.state})
-            </h1>
-            <p className="text-xs text-slate-600">
-              17-account GL • {shop.costingMethod} • 13 business-agent roles on 1 shared model.
-            </p>
-          </div>
-        </section>
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-4 p-4">
+        {/* Desktop Sidebar */}
+        <aside className="hidden md:flex md:w-56 shrink-0 flex-col gap-1.5">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors ${
+                activeTab === item.id
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </aside>
 
-        <VoiceAssistantSection
-          defaultLanguage={shop.language}
-          onDataChanged={handleAssistantDataChanged}
-        />
-
-        {error && (
-          <div role="alert" className="p-3 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">
-            {error}
-          </div>
-        )}
-
-        {/* Staff & Permissions */}
-        <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-blue-600" />
-              <h2 className="text-sm font-bold">Shop Team &amp; Permissions ({members.length})</h2>
+        <main className="flex-1 min-w-0 flex flex-col gap-4">
+          {error && (
+            <div role="alert" className="p-3 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">
+              {error}
             </div>
-            {canManageStaff && (
-              <button
-                type="button"
-                onClick={() => setShowStaffForm((v) => !v)}
-                className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>{showStaffForm ? 'Close' : 'Add Staff'}</span>
-              </button>
-            )}
-          </div>
-
-          {showStaffForm && canManageStaff && (
-            <form onSubmit={handleAddStaff} className="grid grid-cols-1 sm:grid-cols-5 gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs">
-              <input type="text" required placeholder="Name" value={sName} onChange={(e) => setSName(e.target.value)} className="rounded border border-slate-300 px-2.5 py-2" />
-              <input type="tel" required placeholder="Mobile" value={sMobile} onChange={(e) => setSMobile(e.target.value)} className="rounded border border-slate-300 px-2.5 py-2" />
-              <input type="email" required placeholder="Email" value={sEmail} onChange={(e) => setSEmail(e.target.value)} className="rounded border border-slate-300 px-2.5 py-2" />
-              <input type="password" required minLength={8} placeholder="Password" value={sPass} onChange={(e) => setSPass(e.target.value)} className="rounded border border-slate-300 px-2.5 py-2" />
-              <div className="flex gap-1.5">
-                <select value={sRole} onChange={(e) => setSRole(e.target.value)} className="flex-1 rounded border border-slate-300 px-2 py-2">
-                  {SHOP_ROLES.filter((r) => r !== 'OWNER').map((r) => (
-                    <option key={r} value={r}>{r}</option>
-                  ))}
-                </select>
-                <button type="submit" disabled={busy} className="px-3 py-2 rounded bg-blue-600 text-white font-semibold">Save</button>
-              </div>
-            </form>
           )}
 
-          <div className="divide-y divide-slate-200 text-xs">
-            {members.map((m) => (
-              <div key={m.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+          {activeTab === 'assistant' && (
+            <VoiceAssistantSection
+              defaultLanguage={language || shop.language}
+              onDataChanged={handleAssistantDataChanged}
+            />
+          )}
+
+          {activeTab === 'dashboard' && (
+            <section className="space-y-4">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-between">
                 <div>
-                  <p className="font-semibold">{m.user.fullName} ({m.role})</p>
-                  <p className="text-slate-500">{getRoleDescription(m.role)}</p>
+                  <h1 className="text-base font-bold">{shop.name} — Today&apos;s Snapshot</h1>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Tap any card to open its detailed report or ledger.
+                  </p>
                 </div>
-                <span className="text-slate-500">{m.user.email}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('more');
+                    setMoreSubTab('reports');
+                  }}
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  Full Reports
+                </button>
               </div>
-            ))}
-          </div>
-        </section>
 
-        {/* Audit Trail */}
-        <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-green-600" />
-            <h2 className="text-sm font-bold">Security &amp; Audit Trail</h2>
-          </div>
-          {!hasPermission(role, 'AUDIT_READ') ? (
-            <p className="text-xs text-slate-500">
-              Audit logs are restricted to Owner, Manager, and Accountant roles.
-            </p>
-          ) : (
-            <div className="divide-y divide-slate-200 text-xs">
-              {auditLogs.map((log) => (
-                <div key={log.id} className="py-2 flex items-center justify-between gap-2">
-                  <div>
-                    <span className="font-mono font-semibold">{log.action}</span>
-                    <span className="text-slate-500"> • {log.actorUser.fullName} ({log.entityType})</span>
-                  </div>
-                  <span className="text-slate-500">{new Date(log.createdAt).toLocaleString('en-IN')}</span>
+              {!canViewReports ? (
+                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+                  Financial summary cards are restricted to Owner, Manager, and Accountant roles.
                 </div>
-              ))}
+              ) : (
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    {
+                      label: 'Today Sales',
+                      value: formatINR(BigInt(dashReport?.sales?.grossBillingPaise ?? '0')),
+                      onClick: () => {
+                        setActiveTab('more');
+                        setMoreSubTab('reports');
+                      },
+                    },
+                    {
+                      label: 'Today Purchases',
+                      value: formatINR(BigInt(dashReport?.purchases?.netPurchasesExGstPaise ?? '0')),
+                      onClick: () => {
+                        setActiveTab('more');
+                        setMoreSubTab('reports');
+                      },
+                    },
+                    {
+                      label: 'Today Expenses',
+                      value: formatINR(BigInt(dashReport?.expenses?.totalExpensesPaise ?? '0')),
+                      onClick: () => {
+                        setActiveTab('more');
+                        setMoreSubTab('reports');
+                      },
+                    },
+                    {
+                      label: 'Net Profit',
+                      value: formatINR(BigInt(dashReport?.profitAndLoss?.netProfitPaise ?? '0')),
+                      onClick: () => {
+                        setActiveTab('more');
+                        setMoreSubTab('reports');
+                      },
+                    },
+                    {
+                      label: 'Receivables',
+                      value: formatINR(BigInt(dashReport?.balances?.receivablesPaise ?? '0')),
+                      onClick: () => {
+                        setActiveTab('more');
+                        setMoreSubTab('parties');
+                      },
+                    },
+                    {
+                      label: 'Payables',
+                      value: formatINR(BigInt(dashReport?.balances?.payablesPaise ?? '0')),
+                      onClick: () => {
+                        setActiveTab('more');
+                        setMoreSubTab('parties');
+                      },
+                    },
+                    {
+                      label: 'Stock Value',
+                      value: formatINR(BigInt(dashReport?.inventoryValuation?.totalValuePaise ?? '0')),
+                      onClick: () => setActiveTab('inventory'),
+                    },
+                    {
+                      label: 'Gross Profit',
+                      value: formatINR(BigInt(dashReport?.profitAndLoss?.grossProfitPaise ?? '0')),
+                      onClick: () => {
+                        setActiveTab('more');
+                        setMoreSubTab('reports');
+                      },
+                    },
+                  ].map((card) => (
+                    <button
+                      key={card.label}
+                      type="button"
+                      onClick={card.onClick}
+                      className="min-h-[84px] text-left p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition-colors flex flex-col justify-between"
+                    >
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        {card.label}
+                      </span>
+                      <span className="text-base font-bold tabular-nums">{card.value}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {activeTab === 'transactions' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: 'sales', label: 'Sales / POS' },
+                  { id: 'purchases', label: 'Purchases' },
+                  { id: 'expenses', label: 'Expenses' },
+                  { id: 'payments', label: 'Payments' },
+                ].map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setTxSubTab(st.id as typeof txSubTab)}
+                    className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold ${
+                      txSubTab === st.id
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+              {txSubTab === 'sales' && (
+                <SalesPosSection
+                  key={`sales-${dataRefreshKey}`}
+                  shopId={shop.id}
+                  shopState={shop.state}
+                  role={role}
+                  onAuditRefresh={() => loadState(true)}
+                />
+              )}
+              {txSubTab === 'purchases' && (
+                <PurchasesSection
+                  key={`purchases-${dataRefreshKey}`}
+                  shopId={shop.id}
+                  shopState={shop.state}
+                  role={role}
+                  onAuditRefresh={() => loadState(true)}
+                />
+              )}
+              {txSubTab === 'expenses' && (
+                <ExpensesSection
+                  key={`expenses-${dataRefreshKey}`}
+                  shopId={shop.id}
+                  role={role}
+                  onAuditRefresh={() => loadState(true)}
+                />
+              )}
+              {txSubTab === 'payments' && (
+                <PaymentsSection
+                  key={`payments-${dataRefreshKey}`}
+                  shopId={shop.id}
+                  role={role}
+                  onAuditRefresh={() => loadState(true)}
+                />
+              )}
             </div>
           )}
-        </section>
 
-        <ProductCatalogueSection key={`products-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
+          {activeTab === 'inventory' && (
+            <ProductCatalogueSection
+              key={`products-${dataRefreshKey}`}
+              shopId={shop.id}
+              role={role}
+              onAuditRefresh={() => loadState(true)}
+            />
+          )}
 
-        <PartiesAndLedgerSection key={`parties-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
+          {activeTab === 'more' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: 'reports', label: 'Financial Reports' },
+                  { id: 'parties', label: 'Parties & Ledgers' },
+                  { id: 'team', label: 'Team & Audit' },
+                ].map((mt) => (
+                  <button
+                    key={mt.id}
+                    type="button"
+                    onClick={() => setMoreSubTab(mt.id as typeof moreSubTab)}
+                    className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold ${
+                      moreSubTab === mt.id
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    {mt.label}
+                  </button>
+                ))}
+              </div>
 
-        <PurchasesSection
-          key={`purchases-${dataRefreshKey}`}
-          shopId={shop.id}
-          shopState={shop.state}
-          role={role}
-          onAuditRefresh={() => loadState(true)}
-        />
+              {moreSubTab === 'reports' && (
+                <ReportsSection key={`reports-${dataRefreshKey}`} shopId={shop.id} role={role} />
+              )}
 
-        <SalesPosSection
-          key={`sales-${dataRefreshKey}`}
-          shopId={shop.id}
-          shopState={shop.state}
-          role={role}
-          onAuditRefresh={() => loadState(true)}
-        />
+              {moreSubTab === 'parties' && (
+                <PartiesAndLedgerSection
+                  key={`parties-${dataRefreshKey}`}
+                  shopId={shop.id}
+                  role={role}
+                  onAuditRefresh={() => loadState(true)}
+                />
+              )}
 
-        <ExpensesSection key={`expenses-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
+              {moreSubTab === 'team' && (
+                <>
+                  {/* Staff & Permissions */}
+                  <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-blue-600" />
+                        <h2 className="text-sm font-bold">Shop Team &amp; Permissions ({members.length})</h2>
+                      </div>
+                      {canManageStaff && (
+                        <button
+                          type="button"
+                          onClick={() => setShowStaffForm((v) => !v)}
+                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          <span>{showStaffForm ? 'Close' : 'Add Staff'}</span>
+                        </button>
+                      )}
+                    </div>
 
-        <PaymentsSection key={`payments-${dataRefreshKey}`} shopId={shop.id} role={role} onAuditRefresh={() => loadState(true)} />
+                    {showStaffForm && canManageStaff && (
+                      <form onSubmit={handleAddStaff} className="grid grid-cols-1 sm:grid-cols-5 gap-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+                        <input type="text" required placeholder="Name" value={sName} onChange={(e) => setSName(e.target.value)} className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2" />
+                        <input type="tel" required placeholder="Mobile" value={sMobile} onChange={(e) => setSMobile(e.target.value)} className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2" />
+                        <input type="email" required placeholder="Email" value={sEmail} onChange={(e) => setSEmail(e.target.value)} className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2" />
+                        <input type="password" required minLength={8} placeholder="Password" value={sPass} onChange={(e) => setSPass(e.target.value)} className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2" />
+                        <div className="flex gap-1.5">
+                          <select value={sRole} onChange={(e) => setSRole(e.target.value)} className="flex-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-2">
+                            {SHOP_ROLES.filter((r) => r !== 'OWNER').map((r) => (
+                              <option key={r} value={r}>{r}</option>
+                            ))}
+                          </select>
+                          <button type="submit" disabled={busy} className="px-3 py-2 rounded bg-blue-600 text-white font-semibold">Save</button>
+                        </div>
+                      </form>
+                    )}
 
-        <ReportsSection key={`reports-${dataRefreshKey}`} shopId={shop.id} role={role} />
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                      {members.map((m) => (
+                        <div key={m.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="font-semibold">{m.user.fullName} ({m.role})</p>
+                            <p className="text-slate-500 dark:text-slate-400">{getRoleDescription(m.role)}</p>
+                          </div>
+                          <span className="text-slate-500 dark:text-slate-400">{m.user.email}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
 
-        <section className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
-          <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Milestone 4 MVP complete (13-Agent Single-Model AI Voice Assistant with confirm-before-post drafts). WhatsApp &amp; UI redesign pending approval.</span>
-        </section>
-      </main>
+                  {/* Audit Trail */}
+                  <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-green-600" />
+                      <h2 className="text-sm font-bold">Security &amp; Audit Trail</h2>
+                    </div>
+                    {!hasPermission(role, 'AUDIT_READ') ? (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Audit logs are restricted to Owner, Manager, and Accountant roles.
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                        {auditLogs.map((log) => (
+                          <div key={log.id} className="py-2 flex items-center justify-between gap-2">
+                            <div>
+                              <span className="font-mono font-semibold">{log.action}</span>
+                              <span className="text-slate-500 dark:text-slate-400"> • {log.actorUser.fullName} ({log.entityType})</span>
+                            </div>
+                            <span className="text-slate-500 dark:text-slate-400">{new Date(log.createdAt).toLocaleString('en-IN')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                </>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Mobile 5-Tab Bottom Navigation */}
+      <nav
+        aria-label="Primary mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 z-30"
+      >
+        {navItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setActiveTab(item.id)}
+            className={`min-h-[56px] py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+              activeTab === item.id
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            {item.icon}
+            <span className="truncate max-w-full">{item.label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
