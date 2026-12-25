@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Package, Plus, Search, Tag, Pencil, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { formatINR, formatQty } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
+import BarcodeScannerModal from '@/components/BarcodeScannerModal';
 import { GST_RATES, PRODUCT_UNITS } from '@/lib/validation';
 
 interface ProductDto {
@@ -77,6 +78,7 @@ export default function ProductCatalogueSection({
   const [pCategory, setPCategory] = useState('Grocery & Staples');
   const [pSku, setPSku] = useState('');
   const [pBarcode, setPBarcode] = useState('');
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [pUnit, setPUnit] = useState<string>('pcs');
   const [pPurchasePrice, setPPurchasePrice] = useState('');
   const [pSellingPrice, setPSellingPrice] = useState('');
@@ -466,13 +468,22 @@ export default function ProductCatalogueSection({
 
             <label className="block">
               <span className="font-medium text-slate-700 dark:text-slate-200">Barcode (EAN/UPC)</span>
-              <input
-                type="text"
-                value={pBarcode}
-                onChange={(e) => setPBarcode(e.target.value)}
-                placeholder="8901058000123"
-                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
-              />
+              <div className="mt-1 flex gap-1.5">
+                <input
+                  type="text"
+                  value={pBarcode}
+                  onChange={(e) => setPBarcode(e.target.value)}
+                  placeholder="8901058000123"
+                  className="flex-1 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
+                />
+                <button
+                  type="button"
+                  onClick={() => setScannerOpen(true)}
+                  className="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 text-xs font-semibold"
+                >
+                  Scan
+                </button>
+              </div>
             </label>
 
             <label className="block">
@@ -739,6 +750,21 @@ export default function ProductCatalogueSection({
           </table>
         </div>
       )}
+      <BarcodeScannerModal
+        open={scannerOpen}
+        title="Scan Product Barcode"
+        onClose={() => setScannerOpen(false)}
+        onDetected={(code) => {
+          setPBarcode(code);
+          void fetch(`/api/products/barcode/${encodeURIComponent(code)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              if (d?.product && d.product.id !== editingProduct?.id) {
+                setError(`Duplicate barcode: already assigned to ${d.product.name}.`);
+              }
+            });
+        }}
+      />
     </section>
   );
 }

@@ -1,0 +1,672 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id             String         @id @default(cuid())
+  fullName       String
+  mobile         String         @unique
+  email          String         @unique
+  passwordHash   String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  memberships    ShopMember[]
+  auditLogs      AuditLog[]
+  journalEntries JournalEntry[]
+}
+
+model Shop {
+  id                  String             @id @default(cuid())
+  name                String
+  category            String             @default("Grocery & Kirana")
+  state               String
+  gstRegistrationType String             @default("REGULAR") // REGULAR | COMPOSITION | UNREGISTERED
+  gstin               String?
+  costingMethod       String             @default("FIFO") // FIFO | WEIGHTED_AVERAGE
+  language            String             @default("hi")   // en | hi | regional
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  members             ShopMember[]
+  auditLogs           AuditLog[]
+  accounts            Account[]
+  journalEntries      JournalEntry[]
+  productCategories   ProductCategory[]
+  products            Product[]
+  inventoryLots       InventoryLot[]
+  stockMovements      StockMovement[]
+  parties             Party[]
+  partyLedgerEntries  PartyLedgerEntry[]
+  purchaseBills       PurchaseBill[]
+  purchaseReturns     PurchaseReturn[]
+  salesInvoices       SalesInvoice[]
+  salesReturns        SalesReturn[]
+  expenseCategories   ExpenseCategory[]
+  expenses            Expense[]
+  partyPayments       PartyPayment[]
+  assistantDrafts     AssistantDraft[]
+}
+
+model ShopMember {
+  id        String   @id @default(cuid())
+  shopId    String
+  userId    String
+  role      String   // OWNER | MANAGER | CASHIER | INVENTORY_STAFF | ACCOUNTANT
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, userId])
+  @@index([userId])
+  @@index([shopId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  shopId      String?
+  actorUserId String
+  action      String
+  entityType  String
+  entityId    String?
+  detailsJson String
+  createdAt   DateTime @default(now())
+  shop        Shop?    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  actorUser   User     @relation(fields: [actorUserId], references: [id])
+
+  @@index([shopId, createdAt])
+  @@index([actorUserId])
+}
+
+model ProductCategory {
+  id        String    @id @default(cuid())
+  shopId    String
+  name      String
+  createdAt DateTime  @default(now())
+  shop      Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  products  Product[]
+
+  @@unique([shopId, name])
+  @@index([shopId])
+}
+
+model Product {
+  id                 String           @id @default(cuid())
+  shopId             String
+  categoryId         String?
+  categoryName       String           @default("General")
+  name               String
+  sku                String
+  barcode            String?
+  unit               String           @default("pcs")
+  purchasePricePaise BigInt           @default(0)
+  sellingPricePaise  BigInt
+  gstRatePercent     Int              @default(0)
+  hsnCode            String?
+  taxInclusive       Boolean          @default(true)
+  openingStockMilli  BigInt           @default(0)
+  currentStockMilli  BigInt           @default(0)
+  stockValuePaise    BigInt           @default(0)
+  minStockMilli      BigInt           @default(0)
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  shop               Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category           ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  inventoryLots      InventoryLot[]
+  stockMovements     StockMovement[]
+  purchaseBillItems  PurchaseBillItem[]
+  purchaseReturnItems PurchaseReturnItem[]
+  salesInvoiceItems  SalesInvoiceItem[]
+  salesReturnItems   SalesReturnItem[]
+
+  @@unique([shopId, sku])
+  @@unique([shopId, barcode])
+  @@index([shopId, name])
+  @@index([shopId, categoryName])
+}
+
+model Party {
+  id                  String             @id @default(cuid())
+  shopId              String
+  partyType           String             // CUSTOMER | SUPPLIER | BOTH
+  name                String
+  businessName        String?
+  mobile              String?
+  email               String?
+  address             String?
+  state               String?
+  gstin               String?
+  creditLimitPaise    BigInt             @default(0)
+  paymentTermsDays    Int                @default(0)
+  notes               String?
+  openingBalancePaise BigInt             @default(0) // +ve = Receivable (DR), -ve = Payable (CR)
+  openingBalanceDate  DateTime?
+  currentBalancePaise BigInt             @default(0) // +ve = Receivable (DR), -ve = Payable (CR)
+  isActive            Boolean            @default(true)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  shop                Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  ledgerEntries       PartyLedgerEntry[]
+  purchaseBills       PurchaseBill[]
+  salesInvoices       SalesInvoice[]
+  partyPayments       PartyPayment[]
+
+  @@unique([shopId, gstin])
+  @@index([shopId, partyType])
+  @@index([shopId, name])
+  @@index([shopId, mobile])
+}
+
+model PartyLedgerEntry {
+  id                String        @id @default(cuid())
+  shopId            String
+  partyId           String
+  journalEntryId    String?
+  entryType         String        // OPENING_BALANCE | OPENING_REVERSAL | PURCHASE | PURCHASE_REVERSAL | PURCHASE_RETURN | SALE | SALES_RETURN | RECEIPT | PAYMENT | PAYMENT_REVERSAL
+  voucherNo         String
+  entryDate         DateTime      @default(now())
+  description       String
+  partyAccountCode  String        // Canonical: 1100 Accounts Receivable | 2001 Accounts Payable
+  offsetAccountCode String        // Canonical: 3001 Owner's Capital (legacy rows may hold 1200/2100/3999)
+  partyDebitPaise   BigInt        @default(0)
+  partyCreditPaise  BigInt        @default(0)
+  offsetDebitPaise  BigInt        @default(0)
+  offsetCreditPaise BigInt        @default(0)
+  isOpening         Boolean       @default(false)
+  isReversed        Boolean       @default(false)
+  reversedEntryId   String?       @unique
+  createdByUserId   String?
+  createdAt         DateTime      @default(now())
+  shop              Shop          @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  party             Party         @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  journalEntry      JournalEntry? @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+
+  @@unique([shopId, voucherNo])
+  @@index([shopId, partyId, entryDate])
+  @@index([partyId, isOpening, isReversed])
+  @@index([journalEntryId])
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  shopId       String
+  code         String
+  name         String
+  type         String        // ASSET | LIABILITY | EQUITY | REVENUE | EXPENSE
+  subType      String        // CASH | BANK | RECEIVABLE | INVENTORY | GST_INPUT | FIXED_ASSET | PAYABLE | GST_OUTPUT | LOAN_LIABILITY | CAPITAL | DRAWINGS | SALES | SALES_RETURN | COGS | OPERATING_EXPENSE | INVENTORY_ADJUSTMENT | FINANCE_COST
+  isSystem     Boolean       @default(true)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  shop         Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  journalLines JournalLine[]
+
+  @@unique([shopId, code])
+  @@index([shopId])
+}
+
+model JournalEntry {
+  id                 String             @id @default(cuid())
+  shopId             String
+  entryNumber        String
+  entryDate          DateTime           @default(now())
+  sourceType         String             // OPENING_BALANCE | SALE | PURCHASE | EXPENSE | PAYMENT | RECEIPT | ADJUSTMENT | REVERSAL
+  sourceId           String?
+  description        String
+  status             String             @default("POSTED") // POSTED | REVERSED
+  reversedEntryId    String?            @unique
+  createdByUserId    String
+  createdAt          DateTime           @default(now())
+  shop               Shop               @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  createdByUser      User               @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  lines              JournalLine[]
+  partyLedgerEntries PartyLedgerEntry[]
+  stockMovements     StockMovement[]
+
+  @@unique([shopId, entryNumber])
+  @@index([shopId, entryDate])
+  @@index([shopId, sourceType])
+}
+
+model JournalLine {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  accountId      String
+  debitPaise     BigInt       @default(0)
+  creditPaise    BigInt       @default(0)
+  narration      String?
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  account        Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([journalEntryId])
+  @@index([accountId])
+}
+
+model InventoryLot {
+  id                String    @id @default(cuid())
+  shopId            String
+  productId         String
+  sourceType        String    // OPENING_STOCK | PURCHASE | ADJUSTMENT_IN | SALES_RETURN
+  sourceId          String?
+  batchNumber       String?
+  expiryDate        DateTime?
+  unitCostPaise     BigInt
+  initialQtyMilli   BigInt
+  remainingQtyMilli BigInt
+  receivedAt        DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  shop              Shop      @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  product           Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, productId, receivedAt])
+}
+
+model StockMovement {
+  id               String        @id @default(cuid())
+  shopId           String
+  productId        String
+  direction        String        // IN | OUT
+  sourceType       String        // OPENING_STOCK | PURCHASE | SALE | SALES_RETURN | PURCHASE_RETURN | ADJUSTMENT_IN | ADJUSTMENT_OUT | REVERSAL
+  sourceId         String?
+  journalEntryId   String?
+  qtyMilli         BigInt
+  unitCostPaise    BigInt
+  totalCostPaise   BigInt
+  balanceQtyMilli  BigInt
+  balanceValPaise  BigInt
+  note             String?
+  lotBreakdownJson String?
+  createdByUserId  String
+  createdAt        DateTime      @default(now())
+  shop             Shop          @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  product          Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  journalEntry     JournalEntry? @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, productId, createdAt])
+  @@index([shopId, sourceType])
+  @@index([journalEntryId])
+}
+
+model PurchaseBill {
+  id                     String             @id @default(cuid())
+  shopId                 String
+  billNumber             String
+  supplierInvoiceNo      String
+  billDate               DateTime           @default(now())
+  supplierId             String?
+  supplierName           String
+  supplierGstin          String?
+  placeOfSupply          String
+  isInterState           Boolean            @default(false)
+  taxablePaise           BigInt
+  additionalCostPaise    BigInt             @default(0)
+  cgstPaise              BigInt             @default(0)
+  sgstPaise              BigInt             @default(0)
+  igstPaise              BigInt             @default(0)
+  totalGstPaise          BigInt             @default(0)
+  itcRecoverable         Boolean            @default(true)
+  grandTotalPaise        BigInt
+  paymentMethod          String             // CASH | BANK | CREDIT | PARTIAL
+  cashPaidPaise          BigInt             @default(0)
+  bankPaidPaise          BigInt             @default(0)
+  payableDuePaise        BigInt             @default(0)
+  status                 String             @default("POSTED") // POSTED | REVERSED
+  journalEntryId         String?
+  reversalJournalEntryId String?
+  reversalReason         String?
+  replacesBillId         String?
+  replacedByBillId       String?
+  idempotencyKey         String?
+  notes                  String?
+  createdByUserId        String
+  createdAt              DateTime           @default(now())
+  shop                   Shop               @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  supplier               Party?             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  items                  PurchaseBillItem[]
+  returns                PurchaseReturn[]
+  paymentAllocations     PaymentAllocation[]
+
+  @@unique([shopId, billNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, billDate])
+  @@index([shopId, supplierId])
+  @@index([shopId, supplierInvoiceNo])
+}
+
+model PurchaseBillItem {
+  id                           String               @id @default(cuid())
+  purchaseBillId               String
+  productId                    String
+  productName                  String
+  sku                          String
+  hsnCode                      String?
+  unit                         String
+  qtyMilli                     BigInt
+  returnedQtyMilli             BigInt               @default(0)
+  unitCostExGstPaise           BigInt
+  gstRatePercent               Int
+  taxablePaise                 BigInt
+  cgstPaise                    BigInt               @default(0)
+  sgstPaise                    BigInt               @default(0)
+  igstPaise                    BigInt               @default(0)
+  allocatedAdditionalCostPaise BigInt               @default(0)
+  capitalizedCostPaise         BigInt
+  landedUnitCostPaise          BigInt
+  lineTotalPaise               BigInt
+  batchNumber                  String?
+  expiryDate                   DateTime?
+  inventoryLotId               String?
+  purchaseBill                 PurchaseBill         @relation(fields: [purchaseBillId], references: [id], onDelete: Restrict)
+  product                      Product              @relation(fields: [productId], references: [id], onDelete: Restrict)
+  returnItems                  PurchaseReturnItem[]
+
+  @@index([purchaseBillId])
+  @@index([productId])
+}
+
+model PurchaseReturn {
+  id                     String               @id @default(cuid())
+  shopId                 String
+  returnNumber           String
+  returnDate             DateTime             @default(now())
+  purchaseBillId         String
+  supplierId             String?
+  supplierName           String
+  taxablePaise           BigInt
+  cgstPaise              BigInt               @default(0)
+  sgstPaise              BigInt               @default(0)
+  igstPaise              BigInt               @default(0)
+  totalGstPaise          BigInt               @default(0)
+  itcReversedPaise       BigInt               @default(0)
+  inventoryReversedPaise BigInt               @default(0)
+  grandTotalPaise        BigInt
+  settlementMethod       String               // PAYABLE_ADJUSTMENT | CASH | BANK
+  reason                 String
+  idempotencyKey         String?
+  journalEntryId         String?
+  createdByUserId        String
+  createdAt              DateTime             @default(now())
+  shop                   Shop                 @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  purchaseBill           PurchaseBill         @relation(fields: [purchaseBillId], references: [id], onDelete: Restrict)
+  items                  PurchaseReturnItem[]
+
+  @@unique([shopId, returnNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, returnDate])
+  @@index([purchaseBillId])
+}
+
+model PurchaseReturnItem {
+  id                     String           @id @default(cuid())
+  purchaseReturnId       String
+  purchaseBillItemId     String
+  productId              String
+  productName            String
+  unit                   String
+  qtyMilli               BigInt
+  taxablePaise           BigInt
+  cgstPaise              BigInt           @default(0)
+  sgstPaise              BigInt           @default(0)
+  igstPaise              BigInt           @default(0)
+  inventoryReversedPaise BigInt           @default(0)
+  lineTotalPaise         BigInt
+  purchaseReturn         PurchaseReturn   @relation(fields: [purchaseReturnId], references: [id], onDelete: Restrict)
+  purchaseBillItem       PurchaseBillItem @relation(fields: [purchaseBillItemId], references: [id], onDelete: Restrict)
+  product                Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([purchaseReturnId])
+  @@index([purchaseBillItemId])
+}
+
+model SalesInvoice {
+  id              String             @id @default(cuid())
+  shopId          String
+  invoiceNumber   String
+  invoiceDate     DateTime           @default(now())
+  customerId      String?
+  customerName    String             @default("Walk-in Customer")
+  customerMobile  String?
+  customerGstin   String?
+  placeOfSupply   String
+  isInterState    Boolean            @default(false)
+  isTaxInclusive  Boolean            @default(true)
+  gstEnabled      Boolean            @default(true)
+  discountPaise   BigInt             @default(0)
+  taxablePaise    BigInt
+  cgstPaise       BigInt             @default(0)
+  sgstPaise       BigInt             @default(0)
+  igstPaise       BigInt             @default(0)
+  totalGstPaise   BigInt             @default(0)
+  grandTotalPaise BigInt
+  cogsPaise       BigInt             @default(0)
+  paymentMethod   String             // CASH | UPI | CARD | CREDIT | SPLIT | PARTIAL
+  cashPaidPaise   BigInt             @default(0)
+  bankPaidPaise   BigInt             @default(0)
+  creditDuePaise  BigInt             @default(0)
+  status          String             @default("POSTED") // POSTED | REVERSED
+  journalEntryId  String?
+  idempotencyKey  String?
+  notes           String?
+  createdByUserId String
+  createdAt       DateTime           @default(now())
+  shop            Shop               @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  customer        Party?             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items           SalesInvoiceItem[]
+  returns         SalesReturn[]
+  paymentAllocations PaymentAllocation[]
+
+  @@unique([shopId, invoiceNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, invoiceDate])
+  @@index([shopId, customerId])
+}
+
+model SalesInvoiceItem {
+  id              String            @id @default(cuid())
+  salesInvoiceId  String
+  productId       String
+  productName     String
+  sku             String
+  barcode         String?
+  hsnCode         String?
+  unit            String
+  qtyMilli        BigInt
+  returnedQtyMilli BigInt           @default(0)
+  unitPricePaise  BigInt
+  discountPaise   BigInt            @default(0)
+  gstRatePercent  Int
+  taxablePaise    BigInt
+  cgstPaise       BigInt            @default(0)
+  sgstPaise       BigInt            @default(0)
+  igstPaise       BigInt            @default(0)
+  lineTotalPaise  BigInt
+  cogsPaise       BigInt            @default(0)
+  stockOutMovId   String?
+  salesInvoice    SalesInvoice      @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  product         Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  returnItems     SalesReturnItem[]
+
+  @@index([salesInvoiceId])
+  @@index([productId])
+}
+
+model SalesReturn {
+  id                String            @id @default(cuid())
+  shopId            String
+  returnNumber      String
+  returnDate        DateTime          @default(now())
+  salesInvoiceId    String
+  customerId        String?
+  customerName      String
+  taxablePaise      BigInt
+  cgstPaise         BigInt            @default(0)
+  sgstPaise         BigInt            @default(0)
+  igstPaise         BigInt            @default(0)
+  totalGstPaise     BigInt            @default(0)
+  grandTotalPaise   BigInt
+  cogsRestoredPaise BigInt            @default(0)
+  settlementMethod  String            // CASH | BANK | CREDIT_ADJUSTMENT
+  reason            String
+  idempotencyKey    String?
+  journalEntryId    String?
+  createdByUserId   String
+  createdAt         DateTime          @default(now())
+  shop              Shop              @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  salesInvoice      SalesInvoice      @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  items             SalesReturnItem[]
+
+  @@unique([shopId, returnNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, returnDate])
+  @@index([salesInvoiceId])
+}
+
+model SalesReturnItem {
+  id                 String           @id @default(cuid())
+  salesReturnId      String
+  salesInvoiceItemId String
+  productId          String
+  productName        String
+  unit               String
+  qtyMilli           BigInt
+  taxablePaise       BigInt
+  cgstPaise          BigInt           @default(0)
+  sgstPaise          BigInt           @default(0)
+  igstPaise          BigInt           @default(0)
+  lineTotalPaise     BigInt
+  cogsPaise          BigInt           @default(0)
+  stockInMovId       String?
+  salesReturn        SalesReturn      @relation(fields: [salesReturnId], references: [id], onDelete: Restrict)
+  salesInvoiceItem   SalesInvoiceItem @relation(fields: [salesInvoiceItemId], references: [id], onDelete: Restrict)
+  product            Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([salesReturnId])
+  @@index([salesInvoiceItemId])
+}
+
+model ExpenseCategory {
+  id             String   @id @default(cuid())
+  shopId         String
+  name           String
+  classification String   @default("OPERATING_EXPENSE")
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  shop           Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, name])
+  @@index([shopId])
+}
+
+model Expense {
+  id                     String   @id @default(cuid())
+  shopId                 String
+  voucherNumber          String
+  expenseDate            DateTime @default(now())
+  classification         String   // OPERATING_EXPENSE | FINANCE_COST | CAPEX | OWNER_DRAWINGS | LOAN_PRINCIPAL
+  category               String
+  vendorName             String?
+  referenceNo            String?
+  description            String?
+  amountPaise            BigInt
+  gstPaise               BigInt   @default(0)
+  itcRecoverable         Boolean  @default(false)
+  totalPaise             BigInt
+  paymentMethod          String   // CASH | BANK | PAYABLE
+  status                 String   @default("POSTED") // POSTED | REVERSED
+  journalEntryId         String?
+  reversalJournalEntryId String?
+  reversalReason         String?
+  replacesExpenseId      String?
+  replacedByExpenseId    String?
+  idempotencyKey         String?
+  createdByUserId        String
+  createdAt              DateTime @default(now())
+  shop                   Shop     @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  @@unique([shopId, voucherNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, expenseDate])
+  @@index([shopId, classification])
+}
+
+model PartyPayment {
+  id                     String              @id @default(cuid())
+  shopId                 String
+  voucherNumber          String
+  paymentDate            DateTime            @default(now())
+  partyId                String
+  partyName              String
+  partyType              String              // CUSTOMER | SUPPLIER
+  direction              String              // RECEIPT (from customer) | PAYMENT (to supplier)
+  paymentMethod          String              // CASH | BANK
+  referenceNo            String?
+  amountPaise            BigInt
+  allocatedPaise         BigInt              @default(0)
+  unallocatedPaise       BigInt              @default(0) // Advance / on-account amount
+  notes                  String?
+  status                 String              @default("POSTED") // POSTED | REVERSED
+  journalEntryId         String?
+  reversalJournalEntryId String?
+  reversalReason         String?
+  idempotencyKey         String?
+  createdByUserId        String
+  createdAt              DateTime            @default(now())
+  shop                   Shop                @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  party                  Party               @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  allocations            PaymentAllocation[]
+
+  @@unique([shopId, voucherNumber])
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, paymentDate])
+  @@index([shopId, partyId])
+}
+
+model PaymentAllocation {
+  id             String        @id @default(cuid())
+  shopId         String
+  paymentId      String
+  salesInvoiceId String?
+  purchaseBillId String?
+  amountPaise    BigInt
+  createdAt      DateTime      @default(now())
+  payment        PartyPayment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  purchaseBill   PurchaseBill? @relation(fields: [purchaseBillId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, salesInvoiceId])
+  @@index([shopId, purchaseBillId])
+  @@index([paymentId])
+}
+
+model AssistantDraft {
+  id               String    @id @default(cuid())
+  shopId           String
+  createdByUserId  String
+  agentId          String    // BIZ-02 .. BIZ-13
+  intent           String    // CREATE_SALE | CREATE_PURCHASE | CREATE_EXPENSE | CREATE_PAYMENT | ...
+  actionKind       String    // CREATE_SALE | CREATE_PURCHASE | CREATE_EXPENSE | CREATE_PAYMENT | CREATE_CUSTOMER | CREATE_SUPPLIER | WHATSAPP_DRAFT
+  language         String    @default("hi")
+  sourceMessage    String
+  summaryText      String
+  payloadJson      String
+  status           String    @default("PENDING") // PENDING | CONFIRMED | CANCELLED | EXPIRED
+  idempotencyKey   String
+  resultEntityType String?
+  resultEntityId   String?
+  resultMessage    String?
+  confirmedAt      DateTime?
+  cancelledAt      DateTime?
+  expiresAt        DateTime
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  shop             Shop      @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, status, createdAt])
+  @@index([shopId, createdByUserId])
+}

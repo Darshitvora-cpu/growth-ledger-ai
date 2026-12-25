@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { formatINR, formatQty, paiseToRupeesInput } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
+import BarcodeScannerModal from '@/components/BarcodeScannerModal';
 
 interface CustomerOption {
   id: string;
@@ -196,6 +197,7 @@ export default function SalesPosSection({
   // POS Form
   const [showPos, setShowPos] = useState(false);
   const [barcodeInput, setBarcodeInput] = useState('');
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [fCustomerId, setFCustomerId] = useState('');
   const [fCustomerName, setFCustomerName] = useState('');
   const [fCustomerMobile, setFCustomerMobile] = useState('');
@@ -550,6 +552,13 @@ export default function SalesPosSection({
                 className="w-full border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 bg-white dark:bg-slate-900"
               />
             </div>
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 font-semibold"
+            >
+              Camera
+            </button>
             <button
               type="button"
               onClick={handleBarcodeAdd}
@@ -1136,6 +1145,46 @@ export default function SalesPosSection({
           </table>
         </div>
       )}
+      <BarcodeScannerModal
+        open={scannerOpen}
+        title="Scan Barcode for POS"
+        onClose={() => setScannerOpen(false)}
+        onDetected={(code) => {
+          setBarcodeInput(code);
+          void fetch(`/api/products/barcode/${encodeURIComponent(code)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              if (d?.product) {
+                setCart((prev) => {
+                  const idx = prev.findIndex((l) => l.productId === d.product.id);
+                  if (idx >= 0) {
+                    const copy = [...prev];
+                    copy[idx] = {
+                      ...copy[idx],
+                      quantity: String(Number(copy[idx].quantity || '0') + 1),
+                    };
+                    return copy;
+                  }
+                  const emptyIdx = prev.findIndex((l) => !l.productId);
+                  const newLine = {
+                    productId: d.product.id,
+                    quantity: '1',
+                    unitPrice: paiseToRupeesInput(BigInt(d.product.sellingPricePaise)),
+                    discountAmount: '0',
+                  };
+                  if (emptyIdx >= 0) {
+                    const copy = [...prev];
+                    copy[emptyIdx] = newLine;
+                    return copy;
+                  }
+                  return [...prev, newLine];
+                });
+              } else {
+                setError(`No product found for barcode ${code}`);
+              }
+            });
+        }}
+      />
     </section>
   );
 }

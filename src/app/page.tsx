@@ -254,25 +254,85 @@ export default function HomePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-slate-50">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-              <Store className="w-5 h-5" />
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 sticky top-0 z-20">
+          <div className="max-w-6xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+                <Store className="w-5 h-5" />
+              </div>
+              <span className="text-base font-bold">Growth Ledger AI</span>
             </div>
-            <div>
-              <h1 className="text-lg font-bold">Growth Ledger AI</h1>
-              <p className="text-xs text-slate-500">Stage 1 • Secure Shop Account</p>
+            <div className="flex items-center gap-2">
+              <a
+                href="#auth-card"
+                onClick={() => {
+                  setAuthTab('login');
+                  setError('');
+                }}
+                className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                Login
+              </a>
+              <a
+                href="#auth-card"
+                onClick={() => {
+                  setAuthTab('register');
+                  setError('');
+                }}
+                className="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+              >
+                Start Free
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <span className="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-semibold border border-blue-200 dark:border-blue-800">
+              Built for Indian MSMEs &amp; Kirana Stores
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+              Voice-First Accounting, Inventory &amp; GST Billing in Your Language
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
+              Record sales, purchases, expenses, and party payments by voice or text in Hindi, Gujarati, and English. Backed by a 17-account double-entry ledger, FIFO/Weighted Average stock valuation, and one-tap WhatsApp sharing.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              {[
+                { title: '17-Account Double-Entry GL', desc: 'Exact paise precision, GST (CGST/SGST/IGST), and Trial Balance.' },
+                { title: 'Voice + Confirm-Before-Post', desc: '13-agent single-model AI assistant with human-in-the-loop drafts.' },
+                { title: 'FIFO & Weighted Average', desc: 'Lot-tracked inventory valuation and instant barcode POS.' },
+                { title: 'Khata & WhatsApp Reminders', desc: 'Customer/supplier ledgers, advance allocation, and wa.me links.' },
+              ].map((f) => (
+                <div key={f.title} className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">{f.title}</p>
+                  <p className="text-slate-600 dark:text-slate-400 mt-1">{f.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthTab('login');
-                setError('');
-              }}
+          <div id="auth-card" className="lg:col-span-5 flex justify-center">
+            <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+                  <Store className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold">Growth Ledger AI</h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Secure Shop Account</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthTab('login');
+                    setError('');
+                  }}
               className={`py-2 rounded-md ${authTab === 'login' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-600'}`}
             >
               Sign In
@@ -341,7 +401,9 @@ export default function HomePage() {
               {busy ? 'Please wait...' : authTab === 'login' ? 'Sign In' : 'Create Account'}
             </button>
           </form>
-        </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
