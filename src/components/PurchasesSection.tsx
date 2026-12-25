@@ -395,7 +395,7 @@ export default function PurchasesSection({
   if (!canView) return null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <ShoppingBag className="w-4 h-4 text-blue-600" />
@@ -415,23 +415,23 @@ export default function PurchasesSection({
 
       {/* KPI Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500 font-medium">Posted Bills</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Posted Bills</p>
           <p className="text-base font-bold tabular-nums">{summary.billCount}</p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500 font-medium">Total Purchases</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Purchases</p>
           <p className="text-base font-bold tabular-nums">
             {formatINR(BigInt(summary.totalPurchasesPaise))}
           </p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <p className="text-[11px] text-green-700 font-medium">Net Input GST (1300)</p>
           <p className="text-base font-bold text-green-800 tabular-nums">
             {formatINR(BigInt(summary.totalItcPaise))}
           </p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <p className="text-[11px] text-amber-700 font-medium">Purchase Returns</p>
           <p className="text-base font-bold text-amber-800 tabular-nums">
             {formatINR(BigInt(summary.totalReturnsPaise))}
@@ -454,7 +454,7 @@ export default function PurchasesSection({
       {showForm && canManage && (
         <form
           onSubmit={handleSaveBill}
-          className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs"
+          className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-3 text-xs"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-slate-800">
@@ -468,7 +468,7 @@ export default function PurchasesSection({
                 setShowForm(false);
                 setEditingBill(null);
               }}
-              className="text-slate-500 hover:text-slate-800"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-800"
             >
               Close
             </button>
@@ -476,7 +476,7 @@ export default function PurchasesSection({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="block">
-              <span className="font-medium text-slate-700">Supplier</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Supplier</span>
               <select
                 value={fSupplierId}
                 onChange={(e) => {
@@ -488,7 +488,7 @@ export default function PurchasesSection({
                     if (sup.state) setFPlaceOfSupply(sup.state);
                   }
                 }}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               >
                 <option value="">— Cash / General Supplier —</option>
                 {suppliers.map((s) => (
@@ -501,58 +501,58 @@ export default function PurchasesSection({
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Supplier Invoice No *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Supplier Invoice No *</span>
               <input
                 type="text"
                 required
                 value={fSupplierInvNo}
                 onChange={(e) => setFSupplierInvNo(e.target.value)}
                 placeholder="e.g. SUP-INV-101"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Bill Date *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Bill Date *</span>
               <input
                 type="date"
                 required
                 value={fBillDate}
                 onChange={(e) => setFBillDate(e.target.value)}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Place of Supply (State)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Place of Supply (State)</span>
               <input
                 type="text"
                 value={fPlaceOfSupply}
                 onChange={(e) => setFPlaceOfSupply(e.target.value)}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Freight / Additional Cost (₹)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Freight / Additional Cost (₹)</span>
               <input
                 type="text"
                 inputMode="decimal"
                 value={fAdditionalCost}
                 onChange={(e) => setFAdditionalCost(e.target.value)}
                 placeholder="0.00"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Payment Method</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Payment Method</span>
               <select
                 value={fPaymentMethod}
                 onChange={(e) =>
                   setFPaymentMethod(e.target.value as 'CASH' | 'BANK' | 'CREDIT' | 'PARTIAL')
                 }
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               >
                 <option value="CREDIT">Credit (Supplier Payable 2001)</option>
                 <option value="CASH">Paid in Cash (1001)</option>
@@ -564,48 +564,48 @@ export default function PurchasesSection({
             {fPaymentMethod === 'PARTIAL' && (
               <>
                 <label className="block">
-                  <span className="font-medium text-slate-700">Cash Paid (₹)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Cash Paid (₹)</span>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={fCashPaid}
                     onChange={(e) => setFCashPaid(e.target.value)}
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   />
                 </label>
                 <label className="block">
-                  <span className="font-medium text-slate-700">Bank Paid (₹)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Bank Paid (₹)</span>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={fBankPaid}
                     onChange={(e) => setFBankPaid(e.target.value)}
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   />
                 </label>
               </>
             )}
 
             <label className="block sm:col-span-2">
-              <span className="font-medium text-slate-700">Notes</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Notes</span>
               <input
                 type="text"
                 value={fNotes}
                 onChange={(e) => setFNotes(e.target.value)}
                 placeholder="Optional bill notes"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
 
             {editingBill && (
               <label className="block">
-                <span className="font-medium text-slate-700">Reason for Replacement *</span>
+                <span className="font-medium text-slate-700 dark:text-slate-200">Reason for Replacement *</span>
                 <input
                   type="text"
                   required
                   value={fReason}
                   onChange={(e) => setFReason(e.target.value)}
-                  className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                  className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                 />
               </label>
             )}
@@ -613,7 +613,7 @@ export default function PurchasesSection({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-700">Line Items (Ex-GST Unit Cost)</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">Line Items (Ex-GST Unit Cost)</span>
               <button
                 type="button"
                 onClick={() =>
@@ -633,7 +633,7 @@ export default function PurchasesSection({
                   required
                   value={line.productId}
                   onChange={(e) => updateLine(idx, { productId: e.target.value })}
-                  className="sm:col-span-4 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                  className="sm:col-span-4 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                 >
                   <option value="">Select Product...</option>
                   {products.map((p) => (
@@ -649,7 +649,7 @@ export default function PurchasesSection({
                   placeholder="Qty"
                   value={line.quantity}
                   onChange={(e) => updateLine(idx, { quantity: e.target.value })}
-                  className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                  className="sm:col-span-2 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                 />
                 <input
                   type="text"
@@ -658,26 +658,26 @@ export default function PurchasesSection({
                   placeholder="Cost ex-GST ₹"
                   value={line.unitCostExGst}
                   onChange={(e) => updateLine(idx, { unitCostExGst: e.target.value })}
-                  className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                  className="sm:col-span-2 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                 />
                 <input
                   type="text"
                   placeholder="Batch"
                   value={line.batchNumber}
                   onChange={(e) => updateLine(idx, { batchNumber: e.target.value })}
-                  className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                  className="sm:col-span-2 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                 />
                 <input
                   type="date"
                   value={line.expiryDate}
                   onChange={(e) => updateLine(idx, { expiryDate: e.target.value })}
-                  className="sm:col-span-1 border border-slate-300 rounded-lg px-1.5 py-2 bg-white"
+                  className="sm:col-span-1 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-2 bg-white dark:bg-slate-900"
                 />
                 <button
                   type="button"
                   disabled={fLines.length <= 1}
                   onClick={() => setFLines((prev) => prev.filter((_, i) => i !== idx))}
-                  className="sm:col-span-1 p-2 rounded-lg border border-slate-300 text-slate-600 disabled:opacity-40 inline-flex justify-center"
+                  className="sm:col-span-1 p-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 inline-flex justify-center"
                   title="Remove line"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -693,7 +693,7 @@ export default function PurchasesSection({
                 setShowForm(false);
                 setEditingBill(null);
               }}
-              className="px-3 py-2 rounded-lg border border-slate-300 font-semibold"
+              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
             >
               Cancel
             </button>
@@ -735,7 +735,7 @@ export default function PurchasesSection({
                 required
                 value={rDate}
                 onChange={(e) => setRDate(e.target.value)}
-                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
             <label className="block">
@@ -745,7 +745,7 @@ export default function PurchasesSection({
                 onChange={(e) =>
                   setRSettlement(e.target.value as 'PAYABLE_ADJUSTMENT' | 'CASH' | 'BANK')
                 }
-                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               >
                 {returningBill.supplierId && (
                   <option value="PAYABLE_ADJUSTMENT">Reduce Supplier Payable (2001)</option>
@@ -763,7 +763,7 @@ export default function PurchasesSection({
                 value={rReason}
                 onChange={(e) => setRReason(e.target.value)}
                 placeholder="e.g. Damaged packaging"
-                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
           </div>
@@ -774,11 +774,11 @@ export default function PurchasesSection({
               return (
                 <div
                   key={it.id}
-                  className="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded border border-amber-200"
+                  className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-2 rounded border border-amber-200"
                 >
                   <div>
                     <span className="font-semibold">{it.productName}</span>
-                    <span className="text-slate-500">
+                    <span className="text-slate-500 dark:text-slate-400">
                       {' '}
                       • Returnable: {formatQty(rem, it.unit)} @ {formatINR(BigInt(it.unitCostExGstPaise))}
                     </span>
@@ -790,7 +790,7 @@ export default function PurchasesSection({
                     placeholder="Return qty"
                     value={rQtys[it.id] ?? ''}
                     onChange={(e) => setRQtys((prev) => ({ ...prev, [it.id]: e.target.value }))}
-                    className="w-28 border border-slate-300 rounded px-2 py-1 bg-white disabled:bg-slate-100"
+                    className="w-28 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 bg-white dark:bg-slate-900 disabled:bg-slate-100"
                   />
                 </div>
               );
@@ -817,19 +817,19 @@ export default function PurchasesSection({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by bill number, supplier invoice, or supplier name..."
-          className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-xs bg-white"
+          className="w-full border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-900"
         />
       </div>
 
       {/* Selected Bill Detail Panel */}
       {selectedBill && (
-        <div className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-blue-200 text-xs space-y-2">
+        <div className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-blue-200 text-xs space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-bold text-slate-900">
+              <h3 className="font-bold text-slate-900 dark:text-slate-100">
                 {selectedBill.billNumber} • {selectedBill.supplierName} (Inv: {selectedBill.supplierInvoiceNo})
               </h3>
-              <p className="text-[11px] text-slate-600">
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
                 {selectedBill.billDate} • {selectedBill.isInterState ? 'Inter-State (IGST)' : 'Intra-State (CGST/SGST)'} •{' '}
                 {selectedBill.itcRecoverable ? 'ITC Recoverable (1300)' : 'GST Capitalized to Inventory'} • Status: {selectedBill.status}
               </p>
@@ -837,17 +837,17 @@ export default function PurchasesSection({
             <button
               type="button"
               onClick={() => setSelectedBill(null)}
-              className="p-1 rounded border border-slate-300 bg-white"
+              className="p-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
               title="Close details"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="overflow-x-auto bg-white rounded border border-slate-200">
+          <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-[11px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                   <th className="py-1.5 px-2">Item</th>
                   <th className="py-1.5 px-2 text-right">Qty / Ret</th>
                   <th className="py-1.5 px-2 text-right">Ex-GST</th>
@@ -856,7 +856,7 @@ export default function PurchasesSection({
                   <th className="py-1.5 px-2 text-right">GST</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {selectedBill.items.map((it) => (
                   <tr key={it.id}>
                     <td className="py-1.5 px-2 font-medium">{it.productName}</td>
@@ -885,7 +885,7 @@ export default function PurchasesSection({
             <div className="pt-1">
               <p className="font-semibold text-amber-800 mb-1">Returns ({selectedBill.returns.length}):</p>
               {selectedBill.returns.map((r) => (
-                <p key={r.id} className="text-[11px] text-slate-700">
+                <p key={r.id} className="text-[11px] text-slate-700 dark:text-slate-200">
                   {r.returnNumber} ({r.returnDate}) — {formatINR(BigInt(r.grandTotalPaise))} via {r.settlementMethod} • {r.reason}
                 </p>
               ))}
@@ -896,16 +896,16 @@ export default function PurchasesSection({
 
       {/* History Table */}
       {loading ? (
-        <p className="text-xs text-slate-500 py-4 text-center">Loading purchase bills...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Loading purchase bills...</p>
       ) : bills.length === 0 ? (
-        <div className="p-6 rounded-lg border border-dashed border-slate-300 text-center text-xs text-slate-500">
+        <div className="p-6 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
           No purchase bills recorded yet. Click &quot;Record Purchase&quot; to create inventory lots and input GST entries.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                 <th className="py-2 pr-3 font-semibold">Bill / Supplier Inv</th>
                 <th className="py-2 pr-3 font-semibold">Supplier</th>
                 <th className="py-2 pr-3 font-semibold">Status</th>
@@ -914,12 +914,12 @@ export default function PurchasesSection({
                 <th className="py-2 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {bills.map((b) => (
-                <tr key={b.id} className={b.status === 'REVERSED' ? 'opacity-60' : 'hover:bg-slate-50'}>
+                <tr key={b.id} className={b.status === 'REVERSED' ? 'opacity-60' : 'hover:bg-slate-50 dark:bg-slate-800'}>
                   <td className="py-2.5 pr-3">
-                    <p className="font-mono font-semibold text-slate-900">{b.billNumber}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">{b.billNumber}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       {b.supplierInvoiceNo} • {b.billDate}
                     </p>
                   </td>
@@ -929,7 +929,7 @@ export default function PurchasesSection({
                       className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                         b.status === 'POSTED'
                           ? 'bg-green-100 text-green-800'
-                          : 'bg-slate-200 text-slate-700'
+                          : 'bg-slate-200 text-slate-700 dark:text-slate-200'
                       }`}
                     >
                       {b.status}
@@ -945,7 +945,7 @@ export default function PurchasesSection({
                     <button
                       type="button"
                       onClick={() => setSelectedBill(b)}
-                      className="px-2 py-1 rounded border border-slate-300 text-[11px] font-semibold inline-flex items-center gap-1"
+                      className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"
                     >
                       <Eye className="w-3 h-3" />
                       Details

@@ -205,7 +205,7 @@ export default function ExpensesSection({
   if (!canView) return null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Wallet className="w-4 h-4 text-blue-600" />
@@ -224,19 +224,19 @@ export default function ExpensesSection({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500">Operating (5100)</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">Operating (5100)</p>
           <p className="text-base font-bold tabular-nums">{formatINR(BigInt(summary.operatingExpensePaise))}</p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500">Finance Cost (5300)</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">Finance Cost (5300)</p>
           <p className="text-base font-bold tabular-nums">{formatINR(BigInt(summary.financeCostPaise))}</p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500">Non-P&amp;L Outflows</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">Non-P&amp;L Outflows</p>
           <p className="text-base font-bold tabular-nums">{formatINR(BigInt(summary.nonPnlOutflowPaise))}</p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <p className="text-[11px] text-green-700">Input GST (1300)</p>
           <p className="text-base font-bold text-green-800 tabular-nums">{formatINR(BigInt(summary.inputGstItcPaise))}</p>
         </div>
@@ -246,30 +246,30 @@ export default function ExpensesSection({
       {notice && <div className="mb-3 p-2.5 rounded-lg bg-green-50 border border-green-200 text-xs text-green-800">{notice}</div>}
 
       {showForm && canWrite && (
-        <form onSubmit={handleSave} className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+        <form onSubmit={handleSave} className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <select value={fClass} onChange={(e) => setFClass(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <select value={fClass} onChange={(e) => setFClass(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900">
               {EXPENSE_CLASSIFICATIONS.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <input list="exp-cats" required placeholder="Category" value={fCategory} onChange={(e) => setFCategory(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <input list="exp-cats" required placeholder="Category" value={fCategory} onChange={(e) => setFCategory(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
             <datalist id="exp-cats">{categories.map((c) => <option key={c.name} value={c.name} />)}</datalist>
-            <input type="date" required value={fDate} onChange={(e) => setFDate(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <input type="text" inputMode="decimal" required placeholder="Amount ex-GST ₹" value={fAmount} onChange={(e) => setFAmount(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <input type="text" inputMode="decimal" placeholder="GST ₹ (optional)" value={fGst} onChange={(e) => setFGst(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <select value={fMethod} onChange={(e) => setFMethod(e.target.value as 'CASH' | 'BANK' | 'PAYABLE')} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <input type="date" required value={fDate} onChange={(e) => setFDate(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <input type="text" inputMode="decimal" required placeholder="Amount ex-GST ₹" value={fAmount} onChange={(e) => setFAmount(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <input type="text" inputMode="decimal" placeholder="GST ₹ (optional)" value={fGst} onChange={(e) => setFGst(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <select value={fMethod} onChange={(e) => setFMethod(e.target.value as 'CASH' | 'BANK' | 'PAYABLE')} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900">
               <option value="CASH">Cash (1001)</option>
               <option value="BANK">Bank / UPI (1010)</option>
               <option value="PAYABLE">Payable (2001)</option>
             </select>
-            <input type="text" placeholder="Vendor (optional)" value={fVendor} onChange={(e) => setFVendor(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <input type="text" placeholder="Ref / Bill No" value={fRef} onChange={(e) => setFRef(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <input type="text" placeholder="Description" value={fDesc} onChange={(e) => setFDesc(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <input type="text" placeholder="Vendor (optional)" value={fVendor} onChange={(e) => setFVendor(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <input type="text" placeholder="Ref / Bill No" value={fRef} onChange={(e) => setFRef(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <input type="text" placeholder="Description" value={fDesc} onChange={(e) => setFDesc(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
           </div>
           {editing && (
-            <input type="text" required placeholder="Reason for replacing voucher" value={fReason} onChange={(e) => setFReason(e.target.value)} className="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <input type="text" required placeholder="Reason for replacing voucher" value={fReason} onChange={(e) => setFReason(e.target.value)} className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
           )}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => { setShowForm(false); setEditing(null); }} className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Cancel</button>
+            <button type="button" onClick={() => { setShowForm(false); setEditing(null); }} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold">Cancel</button>
             <button type="submit" disabled={busy} className="px-4 py-1.5 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving...' : editing ? 'Reverse & Repost' : 'Post Expense'}</button>
           </div>
         </form>
@@ -278,23 +278,23 @@ export default function ExpensesSection({
       <div className="flex flex-col sm:flex-row gap-2 mb-3 text-xs">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search expenses..." className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 bg-white" />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search expenses..." className="w-full border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 bg-white dark:bg-slate-900" />
         </div>
-        <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-2 bg-white">
+        <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-900">
           <option value="ALL">All Types</option>
           {EXPENSE_CLASSIFICATIONS.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </div>
 
       {loading ? (
-        <p className="text-xs text-slate-500 py-3 text-center">Loading expenses...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">Loading expenses...</p>
       ) : expenses.length === 0 ? (
-        <p className="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-300 rounded-lg">No expenses recorded yet.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-lg">No expenses recorded yet.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                 <th className="py-2 pr-2">Voucher / Date</th>
                 <th className="py-2 pr-2">Category</th>
                 <th className="py-2 pr-2">Method</th>
@@ -302,16 +302,16 @@ export default function ExpensesSection({
                 <th className="py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {expenses.map((ex) => (
                 <tr key={ex.id} className={ex.status === 'REVERSED' ? 'opacity-60' : ''}>
                   <td className="py-2 pr-2">
                     <p className="font-mono font-semibold">{ex.voucherNumber}</p>
-                    <p className="text-[11px] text-slate-500">{ex.expenseDate} • {ex.status}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{ex.expenseDate} • {ex.status}</p>
                   </td>
                   <td className="py-2 pr-2">
                     <p className="font-medium">{ex.category}</p>
-                    <p className="text-[11px] text-slate-500">{ex.classification}{ex.vendorName ? ` • ${ex.vendorName}` : ''}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{ex.classification}{ex.vendorName ? ` • ${ex.vendorName}` : ''}</p>
                   </td>
                   <td className="py-2 pr-2">{ex.paymentMethod}</td>
                   <td className="py-2 pr-2 text-right font-semibold tabular-nums">{formatINR(BigInt(ex.totalPaise))}</td>

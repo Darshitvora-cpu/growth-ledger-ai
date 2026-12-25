@@ -456,7 +456,7 @@ export default function SalesPosSection({
   if (!canView) return null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Receipt className="w-4 h-4 text-blue-600" />
@@ -476,23 +476,23 @@ export default function SalesPosSection({
 
       {/* KPI Summary (COGS / Gross Profit strictly masked when !canProfit) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500 font-medium">Posted Invoices</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Posted Invoices</p>
           <p className="text-base font-bold tabular-nums">{summary.invoiceCount}</p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500 font-medium">Net Sales (Excl. GST)</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Net Sales (Excl. GST)</p>
           <p className="text-base font-bold tabular-nums">
             {formatINR(BigInt(summary.netSalesExGstPaise))}
           </p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <p className="text-[11px] text-amber-700 font-medium">Net Output GST (2100)</p>
           <p className="text-base font-bold text-amber-800 tabular-nums">
             {formatINR(BigInt(summary.netOutputGstPaise))}
           </p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <p className="text-[11px] text-green-700 font-medium">
             {canProfit ? 'Gross Profit (Rev - COGS)' : 'Sales Returns'}
           </p>
@@ -519,14 +519,14 @@ export default function SalesPosSection({
       {showPos && canBill && (
         <form
           onSubmit={handlePostSale}
-          className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs"
+          className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-3 text-xs"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-slate-800">New Sales Invoice (POS)</h3>
             <button
               type="button"
               onClick={() => setShowPos(false)}
-              className="text-slate-500 hover:text-slate-800"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-800"
             >
               Close
             </button>
@@ -547,7 +547,7 @@ export default function SalesPosSection({
                   }
                 }}
                 placeholder="Scan or type barcode / SKU and press Enter..."
-                className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 bg-white"
+                className="w-full border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 bg-white dark:bg-slate-900"
               />
             </div>
             <button
@@ -561,7 +561,7 @@ export default function SalesPosSection({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="block">
-              <span className="font-medium text-slate-700">Customer</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Customer</span>
               <select
                 value={fCustomerId}
                 onChange={(e) => {
@@ -577,7 +577,7 @@ export default function SalesPosSection({
                     setFCustomerMobile('');
                   }
                 }}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               >
                 <option value="">— Walk-in Customer —</option>
                 {customers.map((c) => (
@@ -590,28 +590,28 @@ export default function SalesPosSection({
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Invoice Date</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Invoice Date</span>
               <input
                 type="date"
                 required
                 value={fInvoiceDate}
                 onChange={(e) => setFInvoiceDate(e.target.value)}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Place of Supply (State)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Place of Supply (State)</span>
               <input
                 type="text"
                 value={fPlaceOfSupply}
                 onChange={(e) => setFPlaceOfSupply(e.target.value)}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Payment Method</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Payment Method</span>
               <select
                 value={fPaymentMethod}
                 onChange={(e) =>
@@ -619,7 +619,7 @@ export default function SalesPosSection({
                     e.target.value as 'CASH' | 'UPI' | 'CARD' | 'CREDIT' | 'SPLIT' | 'PARTIAL'
                   )
                 }
-                className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               >
                 <option value="CASH">Cash (1001)</option>
                 <option value="UPI">UPI / Bank (1010)</option>
@@ -633,23 +633,23 @@ export default function SalesPosSection({
             {(fPaymentMethod === 'SPLIT' || fPaymentMethod === 'PARTIAL') && (
               <>
                 <label className="block">
-                  <span className="font-medium text-slate-700">Cash Paid (₹)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Cash Paid (₹)</span>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={fCashPaid}
                     onChange={(e) => setFCashPaid(e.target.value)}
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   />
                 </label>
                 <label className="block">
-                  <span className="font-medium text-slate-700">UPI / Card / Bank (₹)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">UPI / Card / Bank (₹)</span>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={fBankPaid}
                     onChange={(e) => setFBankPaid(e.target.value)}
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   />
                 </label>
               </>
@@ -661,13 +661,13 @@ export default function SalesPosSection({
                 checked={fTaxInclusive}
                 onChange={(e) => setFTaxInclusive(e.target.checked)}
               />
-              <span className="font-medium text-slate-700">Prices include GST (MRP)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Prices include GST (MRP)</span>
             </label>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-700">Invoice Items</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">Invoice Items</span>
               <button
                 type="button"
                 onClick={() =>
@@ -689,7 +689,7 @@ export default function SalesPosSection({
                     required
                     value={line.productId}
                     onChange={(e) => updateCartLine(idx, { productId: e.target.value })}
-                    className="sm:col-span-5 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="sm:col-span-5 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   >
                     <option value="">Select Product...</option>
                     {products.map((p) => (
@@ -705,7 +705,7 @@ export default function SalesPosSection({
                     placeholder={selectedProd ? `Qty (${selectedProd.unit})` : 'Qty'}
                     value={line.quantity}
                     onChange={(e) => updateCartLine(idx, { quantity: e.target.value })}
-                    className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="sm:col-span-2 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   />
                   <input
                     type="text"
@@ -713,7 +713,7 @@ export default function SalesPosSection({
                     placeholder="Price ₹"
                     value={line.unitPrice}
                     onChange={(e) => updateCartLine(idx, { unitPrice: e.target.value })}
-                    className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="sm:col-span-2 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   />
                   <input
                     type="text"
@@ -721,13 +721,13 @@ export default function SalesPosSection({
                     placeholder="Disc ₹"
                     value={line.discountAmount}
                     onChange={(e) => updateCartLine(idx, { discountAmount: e.target.value })}
-                    className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                    className="sm:col-span-2 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
                   />
                   <button
                     type="button"
                     disabled={cart.length <= 1}
                     onClick={() => setCart((prev) => prev.filter((_, i) => i !== idx))}
-                    className="sm:col-span-1 p-2 rounded-lg border border-slate-300 text-slate-600 disabled:opacity-40 inline-flex justify-center"
+                    className="sm:col-span-1 p-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 inline-flex justify-center"
                     title="Remove item"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -742,14 +742,14 @@ export default function SalesPosSection({
             value={fNotes}
             onChange={(e) => setFNotes(e.target.value)}
             placeholder="Optional invoice notes"
-            className="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+            className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
           />
 
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowPos(false)}
-              className="px-3 py-2 rounded-lg border border-slate-300 font-semibold"
+              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
             >
               Cancel
             </button>
@@ -791,7 +791,7 @@ export default function SalesPosSection({
                 required
                 value={rDate}
                 onChange={(e) => setRDate(e.target.value)}
-                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
             <label className="block">
@@ -801,7 +801,7 @@ export default function SalesPosSection({
                 onChange={(e) =>
                   setRSettlement(e.target.value as 'CASH' | 'BANK' | 'CREDIT_ADJUSTMENT')
                 }
-                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               >
                 {returningInvoice.customerId && (
                   <option value="CREDIT_ADJUSTMENT">Adjust Customer Receivable (1100)</option>
@@ -819,7 +819,7 @@ export default function SalesPosSection({
                 value={rReason}
                 onChange={(e) => setRReason(e.target.value)}
                 placeholder="e.g. Defective item"
-                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white"
+                className="mt-1 w-full border border-amber-300 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900"
               />
             </label>
           </div>
@@ -830,11 +830,11 @@ export default function SalesPosSection({
               return (
                 <div
                   key={it.id}
-                  className="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded border border-amber-200"
+                  className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-2 rounded border border-amber-200"
                 >
                   <div>
                     <span className="font-semibold">{it.productName}</span>
-                    <span className="text-slate-500">
+                    <span className="text-slate-500 dark:text-slate-400">
                       {' '}
                       • Returnable: {formatQty(rem, it.unit)} @ {formatINR(BigInt(it.unitPricePaise))}
                     </span>
@@ -846,7 +846,7 @@ export default function SalesPosSection({
                     placeholder="Return qty"
                     value={rQtys[it.id] ?? ''}
                     onChange={(e) => setRQtys((prev) => ({ ...prev, [it.id]: e.target.value }))}
-                    className="w-28 border border-slate-300 rounded px-2 py-1 bg-white disabled:bg-slate-100"
+                    className="w-28 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 bg-white dark:bg-slate-900 disabled:bg-slate-100"
                   />
                 </div>
               );
@@ -874,7 +874,7 @@ export default function SalesPosSection({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by invoice number, customer name, or mobile..."
-            className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 bg-white"
+            className="w-full border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 bg-white dark:bg-slate-900"
           />
         </div>
         <input
@@ -882,13 +882,13 @@ export default function SalesPosSection({
           aria-label="Filter by invoice date"
           value={dateFilter}
           onChange={(e) => setDateFilter(e.target.value)}
-          className="border border-slate-300 rounded-lg px-3 py-2 bg-white"
+          className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-900"
         />
         {dateFilter && (
           <button
             type="button"
             onClick={() => setDateFilter('')}
-            className="px-3 py-2 rounded-lg border border-slate-300 font-semibold"
+            className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
           >
             Clear Date
           </button>
@@ -897,10 +897,10 @@ export default function SalesPosSection({
 
       {/* Day-wise Sales Summary */}
       {dailySummary.length > 0 && (
-        <div className="mb-3 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50">
+        <div className="mb-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <table className="w-full text-left border-collapse text-[11px]">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                 <th className="py-1.5 px-2.5">Date</th>
                 <th className="py-1.5 px-2.5 text-right">Bills</th>
                 <th className="py-1.5 px-2.5 text-right">Taxable</th>
@@ -909,7 +909,7 @@ export default function SalesPosSection({
                 {canProfit && <th className="py-1.5 px-2.5 text-right">Gross Profit</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {dailySummary.slice(0, 7).map((d) => (
                 <tr
                   key={d.date}
@@ -941,13 +941,13 @@ export default function SalesPosSection({
 
       {/* Selected Invoice Detail */}
       {selectedInvoice && (
-        <div className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-blue-200 text-xs space-y-2">
+        <div className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-blue-200 text-xs space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-bold text-slate-900">
+              <h3 className="font-bold text-slate-900 dark:text-slate-100">
                 {selectedInvoice.invoiceNumber} • {selectedInvoice.customerName}
               </h3>
-              <p className="text-[11px] text-slate-600">
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
                 {selectedInvoice.invoiceDate} • {selectedInvoice.paymentMethod} •{' '}
                 {selectedInvoice.isInterState ? 'IGST' : 'CGST/SGST'} •{' '}
                 {selectedInvoice.isTaxInclusive ? 'Tax-Inclusive' : 'Tax-Exclusive'}
@@ -959,16 +959,16 @@ export default function SalesPosSection({
             <button
               type="button"
               onClick={() => setSelectedInvoice(null)}
-              className="p-1 rounded border border-slate-300 bg-white"
+              className="p-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
               title="Close details"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="overflow-x-auto bg-white rounded border border-slate-200">
+          <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-[11px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                   <th className="py-1.5 px-2">Item</th>
                   <th className="py-1.5 px-2 text-right">Qty / Ret</th>
                   <th className="py-1.5 px-2 text-right">Disc</th>
@@ -977,7 +977,7 @@ export default function SalesPosSection({
                   <th className="py-1.5 px-2 text-right">Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {selectedInvoice.items.map((it) => (
                   <tr key={it.id}>
                     <td className="py-1.5 px-2 font-medium">{it.productName}</td>
@@ -1007,7 +1007,7 @@ export default function SalesPosSection({
                 Returns ({selectedInvoice.returns.length}):
               </p>
               {selectedInvoice.returns.map((r) => (
-                <p key={r.id} className="text-[11px] text-slate-700">
+                <p key={r.id} className="text-[11px] text-slate-700 dark:text-slate-200">
                   {r.returnNumber} ({r.returnDate}) — {formatINR(BigInt(r.grandTotalPaise))} via{' '}
                   {r.settlementMethod} • {r.reason}
                 </p>
@@ -1028,7 +1028,7 @@ export default function SalesPosSection({
             <button
               type="button"
               onClick={() => setWaPreview(null)}
-              className="text-slate-500 hover:text-slate-800"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-800"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1038,14 +1038,14 @@ export default function SalesPosSection({
               No mobile number saved for this customer. WhatsApp will open so you can pick the contact.
             </p>
           )}
-          <pre className="whitespace-pre-wrap font-sans text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-800">
+          <pre className="whitespace-pre-wrap font-sans text-xs bg-white dark:bg-slate-900 border border-emerald-200 rounded-lg p-2.5 text-slate-800">
             {waPreview.messageText}
           </pre>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setWaPreview(null)}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
             >
               Cancel
             </button>
@@ -1064,16 +1064,16 @@ export default function SalesPosSection({
 
       {/* Invoice History */}
       {loading ? (
-        <p className="text-xs text-slate-500 py-4 text-center">Loading sales invoices...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Loading sales invoices...</p>
       ) : invoices.length === 0 ? (
-        <div className="p-6 rounded-lg border border-dashed border-slate-300 text-center text-xs text-slate-500">
+        <div className="p-6 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
           No sales invoices recorded yet. Click &quot;New Sale / POS Bill&quot; to start billing.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                 <th className="py-2 pr-3 font-semibold">Invoice</th>
                 <th className="py-2 pr-3 font-semibold">Customer</th>
                 <th className="py-2 pr-3 font-semibold">Payment</th>
@@ -1082,12 +1082,12 @@ export default function SalesPosSection({
                 <th className="py-2 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {invoices.map((inv) => (
-                <tr key={inv.id} className="hover:bg-slate-50">
+                <tr key={inv.id} className="hover:bg-slate-50 dark:bg-slate-800">
                   <td className="py-2.5 pr-3">
-                    <p className="font-mono font-semibold text-slate-900">{inv.invoiceNumber}</p>
-                    <p className="text-[11px] text-slate-500">{inv.invoiceDate}</p>
+                    <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">{inv.invoiceNumber}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{inv.invoiceDate}</p>
                   </td>
                   <td className="py-2.5 pr-3">{inv.customerName}</td>
                   <td className="py-2.5 pr-3">
@@ -1105,7 +1105,7 @@ export default function SalesPosSection({
                     <button
                       type="button"
                       onClick={() => setSelectedInvoice(inv)}
-                      className="px-2 py-1 rounded border border-slate-300 text-[11px] font-semibold inline-flex items-center gap-1"
+                      className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"
                     >
                       <Eye className="w-3 h-3" />
                       Details

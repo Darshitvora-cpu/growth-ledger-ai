@@ -278,7 +278,7 @@ export default function ProductCatalogueSection({
   if (!canRead) return null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Package className="w-4 h-4 text-blue-600" />
@@ -292,7 +292,7 @@ export default function ProductCatalogueSection({
                 setError('');
                 setShowCatForm((v) => !v);
               }}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold inline-flex items-center gap-1 hover:bg-slate-50"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1 hover:bg-slate-50 dark:bg-slate-800"
             >
               <Tag className="w-3.5 h-3.5" />
               <span>Add Category</span>
@@ -317,11 +317,11 @@ export default function ProductCatalogueSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             statusFilter === 'ALL'
               ? 'border-blue-500 bg-blue-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
-          <p className="text-[11px] text-slate-500 font-medium">Total Products</p>
-          <p className="text-base font-bold text-slate-900">{summary.totalProducts}</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Products</p>
+          <p className="text-base font-bold text-slate-900 dark:text-slate-100">{summary.totalProducts}</p>
         </button>
 
         <button
@@ -330,7 +330,7 @@ export default function ProductCatalogueSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             statusFilter === 'LOW_STOCK'
               ? 'border-amber-500 bg-amber-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
           <p className="text-[11px] text-amber-700 font-medium">Low Stock Alerts</p>
@@ -343,16 +343,16 @@ export default function ProductCatalogueSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             statusFilter === 'OUT_OF_STOCK'
               ? 'border-red-500 bg-red-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
           <p className="text-[11px] text-red-700 font-medium">Out of Stock</p>
           <p className="text-base font-bold text-red-800">{summary.outOfStockCount}</p>
         </button>
 
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500 font-medium">Stock Value (Cost)</p>
-          <p className="text-base font-bold text-slate-900">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Stock Value (Cost)</p>
+          <p className="text-base font-bold text-slate-900 dark:text-slate-100">
             {summary.estimatedStockValuePaise !== null
               ? formatINR(BigInt(summary.estimatedStockValuePaise))
               : 'Hidden'}
@@ -375,7 +375,7 @@ export default function ProductCatalogueSection({
       {showCatForm && canManage && (
         <form
           onSubmit={handleSaveCategory}
-          className="mb-3 p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2"
+          className="mb-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2"
         >
           <input
             type="text"
@@ -383,7 +383,7 @@ export default function ProductCatalogueSection({
             onChange={(e) => setNewCategoryName(e.target.value)}
             placeholder="New category name (e.g. Pooja Items)"
             required
-            className="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white"
+            className="flex-1 min-w-[200px] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-900"
           />
           <button
             type="submit"
@@ -395,7 +395,7 @@ export default function ProductCatalogueSection({
           <button
             type="button"
             onClick={() => setShowCatForm(false)}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold"
+            className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold"
           >
             Cancel
           </button>
@@ -406,7 +406,7 @@ export default function ProductCatalogueSection({
       {showForm && canManage && (
         <form
           onSubmit={handleSaveProduct}
-          className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+          className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-3"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-slate-800">
@@ -418,7 +418,7 @@ export default function ProductCatalogueSection({
                 setShowForm(false);
                 setEditingProduct(null);
               }}
-              className="text-xs text-slate-500 hover:text-slate-800"
+              className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800"
             >
               Close
             </button>
@@ -426,23 +426,23 @@ export default function ProductCatalogueSection({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <label className="block sm:col-span-2">
-              <span className="font-medium text-slate-700">Product Name *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Product Name *</span>
               <input
                 type="text"
                 required
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
                 placeholder="e.g. Maggi 2-Minute Noodles 70g"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Category *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Category *</span>
               <select
                 value={pCategory}
                 onChange={(e) => setPCategory(e.target.value)}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -453,34 +453,34 @@ export default function ProductCatalogueSection({
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">SKU (auto if blank)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">SKU (auto if blank)</span>
               <input
                 type="text"
                 value={pSku}
                 disabled={Boolean(editingProduct)}
                 onChange={(e) => setPSku(e.target.value)}
                 placeholder="SKU-0001"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-slate-100"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900 disabled:bg-slate-100"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Barcode (EAN/UPC)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Barcode (EAN/UPC)</span>
               <input
                 type="text"
                 value={pBarcode}
                 onChange={(e) => setPBarcode(e.target.value)}
                 placeholder="8901058000123"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Unit *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Unit *</span>
               <select
                 value={pUnit}
                 onChange={(e) => setPUnit(e.target.value)}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               >
                 {PRODUCT_UNITS.map((u) => (
                   <option key={u} value={u}>
@@ -492,20 +492,20 @@ export default function ProductCatalogueSection({
 
             {canSeeCost && (
               <label className="block">
-                <span className="font-medium text-slate-700">Purchase Price (₹)</span>
+                <span className="font-medium text-slate-700 dark:text-slate-200">Purchase Price (₹)</span>
                 <input
                   type="text"
                   inputMode="decimal"
                   value={pPurchasePrice}
                   onChange={(e) => setPPurchasePrice(e.target.value)}
                   placeholder="10.00"
-                  className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                  className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
                 />
               </label>
             )}
 
             <label className="block">
-              <span className="font-medium text-slate-700">Selling Price (₹) *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Selling Price (₹) *</span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -513,16 +513,16 @@ export default function ProductCatalogueSection({
                 value={pSellingPrice}
                 onChange={(e) => setPSellingPrice(e.target.value)}
                 placeholder="14.00"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">GST Rate (%) *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">GST Rate (%) *</span>
               <select
                 value={pGstRate}
                 onChange={(e) => setPGstRate(Number(e.target.value))}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               >
                 {GST_RATES.map((g) => (
                   <option key={g} value={g}>
@@ -533,50 +533,50 @@ export default function ProductCatalogueSection({
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">HSN Code (4–8 digits)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">HSN Code (4–8 digits)</span>
               <input
                 type="text"
                 value={pHsn}
                 onChange={(e) => setPHsn(e.target.value)}
                 placeholder="1902"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             {!editingProduct && (
               <label className="block">
-                <span className="font-medium text-slate-700">Opening Stock</span>
+                <span className="font-medium text-slate-700 dark:text-slate-200">Opening Stock</span>
                 <input
                   type="text"
                   inputMode="decimal"
                   value={pOpeningStock}
                   onChange={(e) => setPOpeningStock(e.target.value)}
                   placeholder="0"
-                  className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                  className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
                 />
               </label>
             )}
 
             <label className="block">
-              <span className="font-medium text-slate-700">Min Stock Alert Level</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Min Stock Alert Level</span>
               <input
                 type="text"
                 inputMode="decimal"
                 value={pMinStock}
                 onChange={(e) => setPMinStock(e.target.value)}
                 placeholder="5"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <label className="inline-flex items-center gap-2 text-xs text-slate-700">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={pTaxInclusive}
                 onChange={(e) => setPTaxInclusive(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded border-slate-300 dark:border-slate-700"
               />
               <span>Selling price includes GST (MRP / Tax Inclusive)</span>
             </label>
@@ -588,7 +588,7 @@ export default function ProductCatalogueSection({
                   setShowForm(false);
                   setEditingProduct(null);
                 }}
-                className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold"
+                className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -613,14 +613,14 @@ export default function ProductCatalogueSection({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by product name, SKU, barcode, or HSN..."
-            className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-xs bg-white"
+            className="w-full border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-900"
           />
         </div>
         <select
           aria-label="Filter by category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
+          className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-900"
         >
           <option value="ALL">All Categories</option>
           {categories.map((cat) => (
@@ -635,7 +635,7 @@ export default function ProductCatalogueSection({
           onChange={(e) =>
             setStatusFilter(e.target.value as 'ALL' | 'LOW_STOCK' | 'OUT_OF_STOCK' | 'IN_STOCK')
           }
-          className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
+          className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-900"
         >
           <option value="ALL">All Stock Status</option>
           <option value="IN_STOCK">In Stock</option>
@@ -646,9 +646,9 @@ export default function ProductCatalogueSection({
 
       {/* Product List */}
       {loading ? (
-        <p className="text-xs text-slate-500 py-4 text-center">Loading product catalogue...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Loading product catalogue...</p>
       ) : products.length === 0 ? (
-        <div className="p-6 rounded-lg border border-dashed border-slate-300 text-center text-xs text-slate-500">
+        <div className="p-6 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
           {summary.totalProducts === 0 && !search && categoryFilter === 'ALL'
             ? 'No products added yet. Click "Add Product" to start your shop catalogue.'
             : 'No products match the current search or filter.'}
@@ -657,7 +657,7 @@ export default function ProductCatalogueSection({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                 <th className="py-2 pr-3 font-semibold">Product</th>
                 <th className="py-2 pr-3 font-semibold">Category</th>
                 <th className="py-2 pr-3 font-semibold">GST / HSN</th>
@@ -668,35 +668,35 @@ export default function ProductCatalogueSection({
                 {canManage && <th className="py-2 font-semibold text-right">Action</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {products.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50">
+                <tr key={p.id} className="hover:bg-slate-50 dark:bg-slate-800">
                   <td className="py-2.5 pr-3">
-                    <p className="font-semibold text-slate-900">{p.name}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100">{p.name}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       {p.sku}
                       {p.barcode ? ` • Barcode: ${p.barcode}` : ''}
                     </p>
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-700">{p.categoryName}</td>
-                  <td className="py-2.5 pr-3 text-slate-700">
+                  <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-200">{p.categoryName}</td>
+                  <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-200">
                     {p.gstRatePercent}% {p.taxInclusive ? 'Incl.' : '+GST'}
                     {p.hsnCode ? (
                       <span className="block text-[11px] text-slate-400">HSN {p.hsnCode}</span>
                     ) : null}
                   </td>
                   {canSeeCost && (
-                    <td className="py-2.5 pr-3 text-right text-slate-700">
+                    <td className="py-2.5 pr-3 text-right text-slate-700 dark:text-slate-200">
                       {p.purchasePricePaise !== null
                         ? formatINR(BigInt(p.purchasePricePaise))
                         : '—'}
                     </td>
                   )}
-                  <td className="py-2.5 pr-3 text-right font-semibold text-slate-900">
+                  <td className="py-2.5 pr-3 text-right font-semibold text-slate-900 dark:text-slate-100">
                     {formatINR(BigInt(p.sellingPricePaise))}
                   </td>
                   <td className="py-2.5 pr-3 text-right">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
                       {formatQty(BigInt(p.currentStockMilli), p.unit)}
                     </span>
                     <span className="block text-[11px] text-slate-400">
@@ -726,7 +726,7 @@ export default function ProductCatalogueSection({
                       <button
                         type="button"
                         onClick={() => openEditForm(p)}
-                        className="px-2 py-1 rounded border border-slate-300 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100"
+                        className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100"
                       >
                         <Pencil className="w-3 h-3" />
                         Edit

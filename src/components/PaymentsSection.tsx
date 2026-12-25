@@ -278,7 +278,7 @@ export default function PaymentsSection({
   if (!canView) return null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <ArrowLeftRight className="w-4 h-4 text-blue-600" />
@@ -293,16 +293,16 @@ export default function PaymentsSection({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3 text-xs">
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <p className="text-[11px] text-green-700">Customer Receipts</p>
           <p className="text-base font-bold text-green-800 tabular-nums">{formatINR(BigInt(summary.totalReceiptsPaise))}</p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
           <p className="text-[11px] text-amber-700">Supplier Payments</p>
           <p className="text-base font-bold text-amber-800 tabular-nums">{formatINR(BigInt(summary.totalPaymentsPaise))}</p>
         </div>
-        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <p className="text-[11px] text-slate-500">Unallocated Advances</p>
+        <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">Unallocated Advances</p>
           <p className="text-base font-bold tabular-nums">{formatINR(BigInt(summary.totalUnallocatedAdvancePaise))}</p>
         </div>
       </div>
@@ -311,24 +311,24 @@ export default function PaymentsSection({
       {notice && <div className="mb-3 p-2.5 rounded-lg bg-green-50 border border-green-200 text-xs text-green-800">{notice}</div>}
 
       {showForm && canWrite && (
-        <form onSubmit={handleSave} className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+        <form onSubmit={handleSave} className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <select value={fDirection} onChange={(e) => { setFDirection(e.target.value as 'RECEIPT' | 'PAYMENT'); setFPartyId(''); setFAllocDocId(''); }} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <select value={fDirection} onChange={(e) => { setFDirection(e.target.value as 'RECEIPT' | 'PAYMENT'); setFPartyId(''); setFAllocDocId(''); }} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900">
               <option value="RECEIPT">Customer Receipt (AR 1100)</option>
               <option value="PAYMENT">Supplier Payment (AP 2001)</option>
             </select>
-            <select required value={fPartyId} onChange={(e) => { setFPartyId(e.target.value); setFAllocDocId(''); }} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <select required value={fPartyId} onChange={(e) => { setFPartyId(e.target.value); setFAllocDocId(''); }} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900">
               <option value="">Select {fDirection === 'RECEIPT' ? 'Customer' : 'Supplier'}...</option>
               {filteredParties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <select value={fMethod} onChange={(e) => setFMethod(e.target.value as 'CASH' | 'BANK')} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <select value={fMethod} onChange={(e) => setFMethod(e.target.value as 'CASH' | 'BANK')} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900">
               <option value="BANK">Bank / UPI (1010)</option>
               <option value="CASH">Cash (1001)</option>
             </select>
-            <input type="text" inputMode="decimal" required placeholder="Amount ₹" value={fAmount} onChange={(e) => setFAmount(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <input type="date" required value={fDate} onChange={(e) => setFDate(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <input type="text" placeholder="UTR / Ref No" value={fRef} onChange={(e) => setFRef(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <select value={fAllocDocId} onChange={(e) => setFAllocDocId(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white sm:col-span-2">
+            <input type="text" inputMode="decimal" required placeholder="Amount ₹" value={fAmount} onChange={(e) => setFAmount(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <input type="date" required value={fDate} onChange={(e) => setFDate(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <input type="text" placeholder="UTR / Ref No" value={fRef} onChange={(e) => setFRef(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
+            <select value={fAllocDocId} onChange={(e) => setFAllocDocId(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900 sm:col-span-2">
               <option value="">Optional: Leave blank to record as advance</option>
               {allocOptions.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -336,7 +336,7 @@ export default function PaymentsSection({
                 </option>
               ))}
             </select>
-            <input type="text" inputMode="decimal" placeholder="Allocate ₹" value={fAllocAmount} onChange={(e) => setFAllocAmount(e.target.value)} className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <input type="text" inputMode="decimal" placeholder="Allocate ₹" value={fAllocAmount} onChange={(e) => setFAllocAmount(e.target.value)} className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-900" />
           </div>
           <div className="flex justify-end">
             <button type="submit" disabled={busy} className="px-4 py-1.5 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-60">{busy ? 'Posting...' : 'Post Voucher'}</button>
@@ -345,14 +345,14 @@ export default function PaymentsSection({
       )}
 
       {loading ? (
-        <p className="text-xs text-slate-500 py-3 text-center">Loading payments...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">Loading payments...</p>
       ) : payments.length === 0 ? (
-        <p className="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-300 rounded-lg">No receipts or payments recorded yet.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-lg">No receipts or payments recorded yet.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                 <th className="py-2 pr-2">Voucher</th>
                 <th className="py-2 pr-2">Party</th>
                 <th className="py-2 pr-2 text-right">Amount</th>
@@ -360,21 +360,21 @@ export default function PaymentsSection({
                 <th className="py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {payments.map((p) => (
                 <tr key={p.id} className={p.status === 'REVERSED' ? 'opacity-60' : ''}>
                   <td className="py-2 pr-2">
                     <p className="font-mono font-semibold">{p.voucherNumber}</p>
-                    <p className="text-[11px] text-slate-500">{p.paymentDate} • {p.direction} • {p.status}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{p.paymentDate} • {p.direction} • {p.status}</p>
                     {p.allocations && p.allocations.length > 0 && (
                       <div className="mt-1 space-y-1">
                         {p.allocations.map((a) => (
                           <div
                             key={a.id}
-                            className="flex items-center gap-2 text-[11px] bg-slate-50 border border-slate-200 rounded px-2 py-0.5"
+                            className="flex items-center gap-2 text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded px-2 py-0.5"
                           >
                             <span className="font-mono font-semibold">{a.documentNumber}</span>
-                            <span className="tabular-nums text-slate-700">
+                            <span className="tabular-nums text-slate-700 dark:text-slate-200">
                               {formatINR(BigInt(a.amountPaise))}
                             </span>
                             <span className="text-emerald-700 font-semibold">ALLOCATED</span>
@@ -397,7 +397,7 @@ export default function PaymentsSection({
                   </td>
                   <td className="py-2 pr-2">{p.partyName}</td>
                   <td className="py-2 pr-2 text-right font-semibold tabular-nums">{formatINR(BigInt(p.amountPaise))}</td>
-                  <td className="py-2 pr-2 text-right tabular-nums text-slate-600">{formatINR(BigInt(p.unallocatedPaise))}</td>
+                  <td className="py-2 pr-2 text-right tabular-nums text-slate-600 dark:text-slate-300">{formatINR(BigInt(p.unallocatedPaise))}</td>
                   <td className="py-2 text-right whitespace-nowrap space-x-1">
                     {canWrite && p.status === 'POSTED' && BigInt(p.unallocatedPaise) > 0n && (
                       <button
@@ -432,17 +432,17 @@ export default function PaymentsSection({
             <button
               type="button"
               onClick={() => setAllocatingPayment(null)}
-              className="text-slate-600 hover:text-slate-900 font-semibold"
+              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100 font-semibold"
             >
               Cancel
             </button>
           </div>
           <div className="space-y-2">
             {(allocatingPayment.direction === 'RECEIPT' ? openInvoices : openBills).map((d) => (
-              <div key={d.id} className="flex items-center justify-between gap-2 bg-white p-2 rounded border border-blue-100">
+              <div key={d.id} className="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 p-2 rounded border border-blue-100">
                 <div>
                   <span className="font-mono font-semibold">{d.invoiceNumber ?? d.billNumber}</span>
-                  <span className="text-slate-500 ml-2">Open: {formatINR(BigInt(d.openBalancePaise))}</span>
+                  <span className="text-slate-500 dark:text-slate-400 ml-2">Open: {formatINR(BigInt(d.openBalancePaise))}</span>
                 </div>
                 <input
                   type="text"
@@ -450,7 +450,7 @@ export default function PaymentsSection({
                   placeholder="Amount ₹"
                   value={allocAmounts[d.id] ?? ''}
                   onChange={(e) => setAllocAmounts((prev) => ({ ...prev, [d.id]: e.target.value }))}
-                  className="w-28 border border-slate-300 rounded px-2 py-1 text-right"
+                  className="w-28 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-right"
                 />
               </div>
             ))}
@@ -459,7 +459,7 @@ export default function PaymentsSection({
             <button
               type="button"
               onClick={() => setAllocatingPayment(null)}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
             >
               Cancel
             </button>
@@ -489,13 +489,13 @@ export default function PaymentsSection({
             value={reverseReason}
             onChange={(e) => setReverseReason(e.target.value)}
             placeholder="Reversal reason"
-            className="w-full border border-amber-300 rounded px-2.5 py-1.5 bg-white"
+            className="w-full border border-amber-300 rounded px-2.5 py-1.5 bg-white dark:bg-slate-900"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setReversingAlloc(null)}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
             >
               Cancel
             </button>

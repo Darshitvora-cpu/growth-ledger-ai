@@ -327,7 +327,7 @@ export default function PartiesAndLedgerSection({
   if (!canRead) return null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Users className="w-4 h-4 text-blue-600" />
@@ -338,7 +338,7 @@ export default function PartiesAndLedgerSection({
             <button
               type="button"
               onClick={() => openAddForm('SUPPLIER')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold inline-flex items-center gap-1 hover:bg-slate-50"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1 hover:bg-slate-50 dark:bg-slate-800"
             >
               <Building2 className="w-3.5 h-3.5" />
               <span>Add Supplier</span>
@@ -366,11 +366,11 @@ export default function PartiesAndLedgerSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             typeFilter === 'ALL' && balanceFilter === 'ALL'
               ? 'border-blue-500 bg-blue-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
-          <p className="text-[11px] text-slate-500 font-medium">All Contacts</p>
-          <p className="text-base font-bold text-slate-900">{summary.totalContacts}</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">All Contacts</p>
+          <p className="text-base font-bold text-slate-900 dark:text-slate-100">{summary.totalContacts}</p>
         </button>
 
         <button
@@ -379,11 +379,11 @@ export default function PartiesAndLedgerSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             typeFilter === 'CUSTOMER'
               ? 'border-blue-500 bg-blue-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
-          <p className="text-[11px] text-slate-500 font-medium">Customers</p>
-          <p className="text-base font-bold text-slate-900">{summary.customerCount}</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Customers</p>
+          <p className="text-base font-bold text-slate-900 dark:text-slate-100">{summary.customerCount}</p>
         </button>
 
         <button
@@ -392,11 +392,11 @@ export default function PartiesAndLedgerSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             typeFilter === 'SUPPLIER'
               ? 'border-blue-500 bg-blue-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
-          <p className="text-[11px] text-slate-500 font-medium">Suppliers</p>
-          <p className="text-base font-bold text-slate-900">{summary.supplierCount}</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Suppliers</p>
+          <p className="text-base font-bold text-slate-900 dark:text-slate-100">{summary.supplierCount}</p>
         </button>
 
         <button
@@ -408,7 +408,7 @@ export default function PartiesAndLedgerSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             balanceFilter === 'RECEIVABLE'
               ? 'border-green-500 bg-green-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
           <p className="text-[11px] text-green-700 font-medium">To Receive (DR)</p>
@@ -427,7 +427,7 @@ export default function PartiesAndLedgerSection({
           className={`text-left p-2.5 rounded-lg border transition ${
             balanceFilter === 'PAYABLE'
               ? 'border-amber-500 bg-amber-50'
-              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
           }`}
         >
           <p className="text-[11px] text-amber-700 font-medium">To Pay (CR)</p>
@@ -454,7 +454,7 @@ export default function PartiesAndLedgerSection({
       {showForm && canManage && (
         <form
           onSubmit={handleSaveParty}
-          className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+          className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-3"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-slate-800">
@@ -466,7 +466,7 @@ export default function PartiesAndLedgerSection({
                 setShowForm(false);
                 setEditingParty(null);
               }}
-              className="text-xs text-slate-500 hover:text-slate-800"
+              className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800"
             >
               Close
             </button>
@@ -474,11 +474,11 @@ export default function PartiesAndLedgerSection({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <label className="block">
-              <span className="font-medium text-slate-700">Contact Type *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Contact Type *</span>
               <select
                 value={fType}
                 onChange={(e) => setFType(e.target.value as 'CUSTOMER' | 'SUPPLIER' | 'BOTH')}
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               >
                 {PARTY_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -493,87 +493,87 @@ export default function PartiesAndLedgerSection({
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Contact Name *</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Contact Name *</span>
               <input
                 type="text"
                 required
                 value={fName}
                 onChange={(e) => setFName(e.target.value)}
                 placeholder="e.g. Ramesh Patil"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Business / Shop Name</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Business / Shop Name</span>
               <input
                 type="text"
                 value={fBusinessName}
                 onChange={(e) => setFBusinessName(e.target.value)}
                 placeholder="e.g. Patil Distributors"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Mobile (10 digits)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Mobile (10 digits)</span>
               <input
                 type="tel"
                 value={fMobile}
                 onChange={(e) => setFMobile(e.target.value)}
                 placeholder="9876543210"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Email</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Email</span>
               <input
                 type="email"
                 value={fEmail}
                 onChange={(e) => setFEmail(e.target.value)}
                 placeholder="ramesh@example.com"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">GSTIN (15 characters)</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">GSTIN (15 characters)</span>
               <input
                 type="text"
                 value={fGstin}
                 onChange={(e) => setFGstin(e.target.value.toUpperCase())}
                 placeholder="27ABCDE1234F1Z5"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white uppercase"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900 uppercase"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">State</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">State</span>
               <input
                 type="text"
                 value={fState}
                 onChange={(e) => setFState(e.target.value)}
                 placeholder="e.g. Maharashtra"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block sm:col-span-2">
-              <span className="font-medium text-slate-700">Address</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Address</span>
               <input
                 type="text"
                 value={fAddress}
                 onChange={(e) => setFAddress(e.target.value)}
                 placeholder="Shop / Street / City / PIN"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             {canViewLedger && (
               <>
                 <label className="block">
-                  <span className="font-medium text-slate-700">Opening Balance (₹)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Opening Balance (₹)</span>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -586,18 +586,18 @@ export default function PartiesAndLedgerSection({
                       }
                     }}
                     placeholder="0.00"
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="font-medium text-slate-700">Balance Type (DR/CR)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Balance Type (DR/CR)</span>
                   <select
                     value={fObDirection}
                     onChange={(e) =>
                       setFObDirection(e.target.value as 'NONE' | 'RECEIVABLE' | 'PAYABLE')
                     }
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
                   >
                     <option value="NONE">Zero / None</option>
                     <option value="RECEIVABLE">To Receive (DR - Receivable)</option>
@@ -606,31 +606,31 @@ export default function PartiesAndLedgerSection({
                 </label>
 
                 <label className="block">
-                  <span className="font-medium text-slate-700">Opening Date</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Opening Date</span>
                   <input
                     type="date"
                     value={fObDate}
                     onChange={(e) => setFObDate(e.target.value)}
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="font-medium text-slate-700">Credit Limit (₹)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Credit Limit (₹)</span>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={fCreditLimit}
                     onChange={(e) => setFCreditLimit(e.target.value)}
                     placeholder="0"
-                    className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                    className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
                   />
                 </label>
               </>
             )}
 
             <label className="block">
-              <span className="font-medium text-slate-700">Credit Days</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Credit Days</span>
               <input
                 type="number"
                 min={0}
@@ -638,24 +638,24 @@ export default function PartiesAndLedgerSection({
                 value={fPaymentTerms}
                 onChange={(e) => setFPaymentTerms(e.target.value)}
                 placeholder="0"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Notes</span>
+              <span className="font-medium text-slate-700 dark:text-slate-200">Notes</span>
               <input
                 type="text"
                 value={fNotes}
                 onChange={(e) => setFNotes(e.target.value)}
                 placeholder="Optional note"
-                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="mt-1 w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-900"
               />
             </label>
           </div>
 
           {editingParty && canViewLedger && (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Note: Changing an opening balance creates a balanced reversal entry and a new opening entry in the contact ledger (never silently overwritten).
             </p>
           )}
@@ -667,7 +667,7 @@ export default function PartiesAndLedgerSection({
                 setShowForm(false);
                 setEditingParty(null);
               }}
-              className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold"
+              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold"
             >
               Cancel
             </button>
@@ -691,7 +691,7 @@ export default function PartiesAndLedgerSection({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by contact name, business name, mobile, or GSTIN..."
-            className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-xs bg-white"
+            className="w-full border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-900"
           />
         </div>
         <select
@@ -700,7 +700,7 @@ export default function PartiesAndLedgerSection({
           onChange={(e) =>
             setTypeFilter(e.target.value as 'ALL' | 'CUSTOMER' | 'SUPPLIER' | 'BOTH')
           }
-          className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
+          className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-900"
         >
           <option value="ALL">All Types</option>
           <option value="CUSTOMER">Customers</option>
@@ -716,7 +716,7 @@ export default function PartiesAndLedgerSection({
                 e.target.value as 'ALL' | 'RECEIVABLE' | 'PAYABLE' | 'SETTLED'
               )
             }
-            className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
+            className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-900"
           >
             <option value="ALL">All Balances</option>
             <option value="RECEIVABLE">Receivable (DR)</option>
@@ -728,17 +728,17 @@ export default function PartiesAndLedgerSection({
 
       {/* Inline Ledger Statement Panel */}
       {(ledgerLoading || ledgerData) && canViewLedger && (
-        <div className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-blue-200">
+        <div className="mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-blue-200">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
-              <h3 className="text-xs font-bold text-slate-900">
+              <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
                 Ledger Statement:{' '}
                 {ledgerData
                   ? `${ledgerData.party.name}${ledgerData.party.businessName ? ` (${ledgerData.party.businessName})` : ''}`
                   : 'Loading...'}
               </h3>
               {ledgerData && (
-                <p className="text-[11px] text-slate-600">
+                <p className="text-[11px] text-slate-600 dark:text-slate-300">
                   {ledgerData.party.partyType}
                   {ledgerData.party.mobile ? ` • ${ledgerData.party.mobile}` : ''}
                   {ledgerData.party.gstin ? ` • GSTIN: ${ledgerData.party.gstin}` : ''}
@@ -760,14 +760,14 @@ export default function PartiesAndLedgerSection({
             </div>
             <div className="flex items-center gap-2">
               {ledgerData && (
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-slate-300 text-slate-800">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800">
                   Outstanding: {formatPartyBalance(ledgerData.party.currentBalancePaise).text}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => setLedgerData(null)}
-                className="p-1 rounded border border-slate-300 bg-white text-slate-600 hover:text-slate-900"
+                className="p-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100"
                 title="Close ledger"
               >
                 <X className="w-3.5 h-3.5" />
@@ -776,16 +776,16 @@ export default function PartiesAndLedgerSection({
           </div>
 
           {ledgerLoading ? (
-            <p className="text-xs text-slate-500 py-2">Loading ledger entries...</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-2">Loading ledger entries...</p>
           ) : ledgerData && ledgerData.entries.length === 0 ? (
-            <p className="text-xs text-slate-500 py-2">
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
               No ledger entries yet for this contact (zero opening balance). Sales, purchases, and payments will appear here in Stage 3.
             </p>
           ) : ledgerData ? (
-            <div className="overflow-x-auto bg-white rounded-lg border border-slate-200">
+            <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 bg-slate-50">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">
                     <th className="py-2 px-2.5 font-semibold">Date</th>
                     <th className="py-2 px-2.5 font-semibold">Voucher</th>
                     <th className="py-2 px-2.5 font-semibold">Type &amp; Accounts</th>
@@ -795,14 +795,14 @@ export default function PartiesAndLedgerSection({
                     <th className="py-2 px-2.5 font-semibold text-right">Running Bal</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {ledgerData.entries.map((entry) => {
                     const dr = BigInt(entry.partyDebitPaise);
                     const cr = BigInt(entry.partyCreditPaise);
                     const bal = formatPartyBalance(entry.runningBalancePaise);
                     return (
                       <tr key={entry.id} className={entry.isReversed ? 'opacity-60' : ''}>
-                        <td className="py-2 px-2.5 text-slate-600">{entry.entryDate}</td>
+                        <td className="py-2 px-2.5 text-slate-600 dark:text-slate-300">{entry.entryDate}</td>
                         <td className="py-2 px-2.5 font-mono text-[11px]">{entry.voucherNo}</td>
                         <td className="py-2 px-2.5">
                           <span className="font-semibold text-slate-800">{entry.entryType}</span>
@@ -811,14 +811,14 @@ export default function PartiesAndLedgerSection({
                             {entry.isReversed ? ' (Reversed)' : ''}
                           </span>
                         </td>
-                        <td className="py-2 px-2.5 text-slate-700">{entry.description}</td>
+                        <td className="py-2 px-2.5 text-slate-700 dark:text-slate-200">{entry.description}</td>
                         <td className="py-2 px-2.5 text-right text-slate-800">
                           {dr > 0n ? formatINR(dr) : '—'}
                         </td>
                         <td className="py-2 px-2.5 text-right text-slate-800">
                           {cr > 0n ? formatINR(cr) : '—'}
                         </td>
-                        <td className="py-2 px-2.5 text-right font-semibold text-slate-900">
+                        <td className="py-2 px-2.5 text-right font-semibold text-slate-900 dark:text-slate-100">
                           {bal.text}
                         </td>
                       </tr>
@@ -833,9 +833,9 @@ export default function PartiesAndLedgerSection({
 
       {/* Contacts Table */}
       {loading ? (
-        <p className="text-xs text-slate-500 py-4 text-center">Loading customers &amp; suppliers...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Loading customers &amp; suppliers...</p>
       ) : parties.length === 0 ? (
-        <div className="p-6 rounded-lg border border-dashed border-slate-300 text-center text-xs text-slate-500">
+        <div className="p-6 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
           {summary.totalContacts === 0 && !search && typeFilter === 'ALL'
             ? 'No customers or suppliers added yet. Click "Add Customer" or "Add Supplier" to begin.'
             : 'No contacts match the current search or filter.'}
@@ -844,7 +844,7 @@ export default function PartiesAndLedgerSection({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                 <th className="py-2 pr-3 font-semibold">Contact &amp; Business</th>
                 <th className="py-2 pr-3 font-semibold">Type</th>
                 <th className="py-2 pr-3 font-semibold">Mobile / GSTIN</th>
@@ -859,7 +859,7 @@ export default function PartiesAndLedgerSection({
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {parties.map((p) => {
                 const ob =
                   p.openingBalancePaise !== null
@@ -870,11 +870,11 @@ export default function PartiesAndLedgerSection({
                     ? formatPartyBalance(p.currentBalancePaise)
                     : null;
                 return (
-                  <tr key={p.id} className="hover:bg-slate-50">
+                  <tr key={p.id} className="hover:bg-slate-50 dark:bg-slate-800">
                     <td className="py-2.5 pr-3">
-                      <p className="font-semibold text-slate-900">{p.name}</p>
+                      <p className="font-semibold text-slate-900 dark:text-slate-100">{p.name}</p>
                       {(p.businessName || p.state) && (
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
                           {p.businessName || ''}
                           {p.businessName && p.state ? ' • ' : ''}
                           {p.state || ''}
@@ -898,7 +898,7 @@ export default function PartiesAndLedgerSection({
                           : 'Supplier'}
                       </span>
                     </td>
-                    <td className="py-2.5 pr-3 text-slate-700">
+                    <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-200">
                       <p>{p.mobile || '—'}</p>
                       {p.gstin && (
                         <p className="text-[11px] text-slate-400 font-mono">{p.gstin}</p>
@@ -906,7 +906,7 @@ export default function PartiesAndLedgerSection({
                     </td>
                     {canViewLedger && ob && bal && (
                       <>
-                        <td className="py-2.5 pr-3 text-right text-slate-600">{ob.text}</td>
+                        <td className="py-2.5 pr-3 text-right text-slate-600 dark:text-slate-300">{ob.text}</td>
                         <td className="py-2.5 pr-3 text-right font-semibold">
                           <span
                             className={
@@ -914,7 +914,7 @@ export default function PartiesAndLedgerSection({
                                 ? 'text-green-700'
                                 : bal.direction === 'PAYABLE'
                                 ? 'text-amber-700'
-                                : 'text-slate-600'
+                                : 'text-slate-600 dark:text-slate-300'
                             }
                           >
                             {bal.text}
@@ -958,7 +958,7 @@ export default function PartiesAndLedgerSection({
                           <button
                             type="button"
                             onClick={() => openEditForm(p)}
-                            className="px-2 py-1 rounded border border-slate-300 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100"
+                            className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100"
                           >
                             <Pencil className="w-3 h-3" />
                             Edit
@@ -983,7 +983,7 @@ export default function PartiesAndLedgerSection({
             <button
               type="button"
               onClick={() => setWaPreview(null)}
-              className="text-slate-500 hover:text-slate-800"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-800"
             >
               <X className="w-4 h-4" />
             </button>
@@ -993,14 +993,14 @@ export default function PartiesAndLedgerSection({
               No mobile number saved for this party. WhatsApp will open so you can pick the contact.
             </p>
           )}
-          <pre className="whitespace-pre-wrap font-sans text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-800">
+          <pre className="whitespace-pre-wrap font-sans text-xs bg-white dark:bg-slate-900 border border-emerald-200 rounded-lg p-2.5 text-slate-800">
             {waPreview.messageText}
           </pre>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setWaPreview(null)}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
             >
               Cancel
             </button>
