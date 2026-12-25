@@ -406,3 +406,20 @@ export const whatsappPreviewSchema = z.discriminatedUnion('kind', [
     partyId: z.string().trim().min(1, 'Supplier ID is required.'),
   }),
 ]);
+
+export const allocateAdvanceSchema = z.object({
+  idempotencyKey: z.string().trim().max(120).optional(),
+  allocations: z
+    .array(
+      z.object({
+        salesInvoiceId: z.string().trim().min(1).optional(),
+        purchaseBillId: z.string().trim().min(1).optional(),
+        amount: z.union([z.string().trim().min(1), z.number().positive()]),
+      })
+    )
+    .min(1, 'At least one invoice allocation is required'),
+});
+
+export const reverseAdvanceAllocationSchema = z.object({
+  reason: z.string().trim().min(2, 'Reversal reason is required').max(300),
+});

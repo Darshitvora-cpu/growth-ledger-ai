@@ -55,6 +55,49 @@ export default function PaymentsSection({
   const [openInvoices, setOpenInvoices] = useState<OpenDoc[]>([]);
   const [openBills, setOpenBills] = useState<OpenDoc[]>([]);
   const [payments, setPayments] = useState<PaymentDto[]>([]);
+  const [allocatingPayment, setAllocatingPayment] = useState<PaymentDto | null>(null);
+  const [allocAmounts, setAllocAmounts] = useState<Record<string, string>>({});
+
+  async function handleConfirmAllocation() {
+    if (!allocatingPayment) return;
+    const allocations = Object.entries(allocAmounts)
+      .filter(([, amt]) => Number(amt) > 0)
+      .map(([docId, amt]) =>
+        allocatingPayment.direction === 'RECEIPT'
+          ? { salesInvoiceId: docId, amount: amt }
+          : { purchaseBillId: docId, amount: amt }
+      );
+    if (allocations.length === 0) {
+      setError('Enter an allocation amount for at least one invoice/bill.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch(`/api/payments/${allocatingPayment.id}/allocate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idempotencyKey: `alloc-${allocatingPayment.id}-${Date.now()}`,
+          allocations,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to allocate advance');
+        return;
+      }
+      setNotice(`Allocated advance on ${allocatingPayment.voucherNumber}.`);
+      setAllocatingPayment(null);
+      setAllocAmounts({});
+      await loadData();
+      onAuditRefresh?.();
+    } catch {
+      setError('Failed to allocate advance');
+    } finally {
+      setBusy(false);
+    }
+  }
   const [summary, setSummary] = useState({
     totalReceiptsPaise: '0',
     totalPaymentsPaise: '0',
@@ -278,7 +321,19 @@ export default function PaymentsSection({
                   <td className="py-2 pr-2">{p.partyName}</td>
                   <td className="py-2 pr-2 text-right font-semibold tabular-nums">{formatINR(BigInt(p.amountPaise))}</td>
                   <td className="py-2 pr-2 text-right tabular-nums text-slate-600">{formatINR(BigInt(p.unallocatedPaise))}</td>
-                  <td className="py-2 text-right">
+                  <td className="py-2 text-right whitespace-nowrap space-x-1">
+                    {canWrite && p.status === 'POSTED' && BigInt(p.unallocatedPaise) > 0n && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAllocatingPayment(p);
+                          setAllocAmounts({});
+                        }}
+                        className="px-2 py-1 rounded border border-blue-200 bg-blue-50 text-blue-800 text-[11px] font-semibold inline-flex items-center gap-1"
+                      >
+                        Allocate
+                      </button>
+                    )}
                     {canWrite && p.status === 'POSTED' && (
                       <button type="button" onClick={() => handleReverse(p)} className="px-2 py-1 rounded border border-amber-200 bg-amber-50 text-amber-800 text-[11px] inline-flex items-center gap-1"><RotateCcw className="w-3 h-3" />Reverse</button>
                     )}
@@ -287,6 +342,59 @@ export default function PaymentsSection({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {allocatingPayment && (
+        <div className="mt-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-3 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-blue-900">
+              Allocate Advance — {allocatingPayment.voucherNumber} ({allocatingPayment.partyName}) • Remaining:{' '}
+              {formatINR(BigInt(allocatingPayment.unallocatedPaise))}
+            </span>
+            <button
+              type="button"
+              onClick={() => setAllocatingPayment(null)}
+              className="text-slate-600 hover:text-slate-900 font-semibold"
+            >
+              Cancel
+            </button>
+          </div>
+          <div className="space-y-2">
+            {(allocatingPayment.direction === 'RECEIPT' ? openInvoices : openBills).map((d) => (
+              <div key={d.id} className="flex items-center justify-between gap-2 bg-white p-2 rounded border border-blue-100">
+                <div>
+                  <span className="font-mono font-semibold">{d.invoiceNumber ?? d.billNumber}</span>
+                  <span className="text-slate-500 ml-2">Open: {formatINR(BigInt(d.openBalancePaise))}</span>
+                </div>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="Amount ₹"
+                  value={allocAmounts[d.id] ?? ''}
+                  onChange={(e) => setAllocAmounts((prev) => ({ ...prev, [d.id]: e.target.value }))}
+                  className="w-28 border border-slate-300 rounded px-2 py-1 text-right"
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setAllocatingPayment(null)}
+              className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleConfirmAllocation}
+              className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60"
+            >
+              {busy ? 'Allocating...' : 'Confirm Allocation'}
+            </button>
+          </div>
         </div>
       )}
     </section>

@@ -596,3 +596,238 @@ export async function listPartyPaymentsForShop(params: {
     })),
   };
 }
+
+export async function allocateAdvancePaymentForShop(params: {
+  shopId: string;
+  actorUserId: string;
+  paymentId: string;
+  idempotencyKey?: string;
+  allocations: AllocationInput[];
+}) {
+  const { shopId, actorUserId, paymentId, idempotencyKey, allocations } = params;
+  if (!allocations || allocations.length === 0) {
+    throw new PaymentError('At least one allocation is required.', 400);
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const payment = await tx.partyPayment.findFirst({
+      where: { id: paymentId, shopId },
+      include: { party: { select: { id: true, name: true } } },
+    });
+    if (!payment) {
+      throw new PaymentError('Payment not found.', 404);
+    }
+    if (payment.status !== 'POSTED') {
+      throw new PaymentError('Only POSTED payments can be allocated.', 400);
+    }
+    if (payment.unallocatedPaise <= 0n) {
+      throw new PaymentError('No unallocated advance balance remaining on this payment.', 400);
+    }
+
+    // Duplicate / idempotency guard via AuditLog
+    if (idempotencyKey) {
+      const existing = await tx.auditLog.findFirst({
+        where: {
+          shopId,
+          action: 'PAYMENT_ADVANCE_ALLOCATED',
+          entityId: payment.id,
+          detailsJson: { contains: `"idempotencyKey":"${idempotencyKey}"` },
+        },
+      });
+      if (existing) {
+        return {
+          paymentId: payment.id,
+          voucherNumber: payment.voucherNumber,
+          allocatedPaise: '0',
+          remainingUnallocatedPaise: payment.unallocatedPaise.toString(),
+          idempotentReplay: true,
+        };
+      }
+    }
+
+    const parsedAllocs: Array<{
+      salesInvoiceId: string | null;
+      purchaseBillId: string | null;
+      amountPaise: bigint;
+    }> = [];
+    let totalAllocPaise = 0n;
+    const seenTargets = new Set<string>();
+
+    for (const a of allocations) {
+      const amtPaise = rupeesToPaise(a.amount);
+      if (amtPaise <= 0n) {
+        throw new PaymentError('Allocation amount must be greater than zero.', 400);
+      }
+      if (payment.direction === 'RECEIPT') {
+        if (!a.salesInvoiceId || a.purchaseBillId) {
+          throw new PaymentError('Customer receipt advances can only be allocated to sales invoices.', 400);
+        }
+        if (seenTargets.has(a.salesInvoiceId)) {
+          throw new PaymentError('Duplicate invoice in allocation request.', 400);
+        }
+        seenTargets.add(a.salesInvoiceId);
+        parsedAllocs.push({
+          salesInvoiceId: a.salesInvoiceId,
+          purchaseBillId: null,
+          amountPaise: amtPaise,
+        });
+      } else {
+        if (!a.purchaseBillId || a.salesInvoiceId) {
+          throw new PaymentError('Supplier payment advances can only be allocated to purchase bills.', 400);
+        }
+        if (seenTargets.has(a.purchaseBillId)) {
+          throw new PaymentError('Duplicate purchase bill in allocation request.', 400);
+        }
+        seenTargets.add(a.purchaseBillId);
+        parsedAllocs.push({
+          salesInvoiceId: null,
+          purchaseBillId: a.purchaseBillId,
+          amountPaise: amtPaise,
+        });
+      }
+      totalAllocPaise += amtPaise;
+    }
+
+    if (totalAllocPaise > payment.unallocatedPaise) {
+      throw new PaymentError(
+        `Total allocation (${totalAllocPaise.toString()} paise) exceeds remaining advance (${payment.unallocatedPaise.toString()} paise).`,
+        400
+      );
+    }
+
+    if (payment.direction === 'RECEIPT') {
+      const invIds = parsedAllocs.map((x) => x.salesInvoiceId!);
+      const openMap = await getSalesInvoiceOpenBalances(tx, shopId, invIds);
+      const invDocs = await tx.salesInvoice.findMany({
+        where: { shopId, id: { in: invIds }, status: 'POSTED' },
+        select: { id: true, customerId: true, invoiceNumber: true },
+      });
+      const docMap = new Map(invDocs.map((d) => [d.id, d]));
+      for (const a of parsedAllocs) {
+        const doc = docMap.get(a.salesInvoiceId!);
+        const openPaise = openMap.get(a.salesInvoiceId!) ?? 0n;
+        if (!doc || doc.customerId !== payment.partyId) {
+          throw new PaymentError('Sales invoice not found for this customer.', 404);
+        }
+        if (a.amountPaise > openPaise) {
+          throw new PaymentError(
+            `Allocation exceeds open balance on invoice ${doc.invoiceNumber}.`,
+            400
+          );
+        }
+      }
+    } else {
+      const billIds = parsedAllocs.map((x) => x.purchaseBillId!);
+      const openMap = await getPurchaseBillOpenBalances(tx, shopId, billIds);
+      const billDocs = await tx.purchaseBill.findMany({
+        where: { shopId, id: { in: billIds }, status: 'POSTED' },
+        select: { id: true, supplierId: true, billNumber: true },
+      });
+      const docMap = new Map(billDocs.map((d) => [d.id, d]));
+      for (const a of parsedAllocs) {
+        const doc = docMap.get(a.purchaseBillId!);
+        const openPaise = openMap.get(a.purchaseBillId!) ?? 0n;
+        if (!doc || doc.supplierId !== payment.partyId) {
+          throw new PaymentError('Purchase bill not found for this supplier.', 404);
+        }
+        if (a.amountPaise > openPaise) {
+          throw new PaymentError(
+            `Allocation exceeds open balance on bill ${doc.billNumber}.`,
+            400
+          );
+        }
+      }
+    }
+
+    for (const a of parsedAllocs) {
+      await tx.paymentAllocation.create({
+        data: {
+          shopId,
+          paymentId: payment.id,
+          salesInvoiceId: a.salesInvoiceId,
+          purchaseBillId: a.purchaseBillId,
+          amountPaise: a.amountPaise,
+        },
+      });
+    }
+
+    const updatedPayment = await tx.partyPayment.update({
+      where: { id: payment.id },
+      data: { unallocatedPaise: payment.unallocatedPaise - totalAllocPaise },
+    });
+
+    await recordAuditLog({
+      shopId,
+      actorUserId,
+      action: 'PAYMENT_ADVANCE_ALLOCATED',
+      entityType: 'PartyPayment',
+      entityId: payment.id,
+      details: {
+        voucherNumber: payment.voucherNumber,
+        allocatedPaise: totalAllocPaise.toString(),
+        remainingUnallocatedPaise: updatedPayment.unallocatedPaise.toString(),
+        count: parsedAllocs.length,
+        ...(idempotencyKey ? { idempotencyKey } : {}),
+      },
+    }, tx);
+
+    return {
+      paymentId: payment.id,
+      voucherNumber: payment.voucherNumber,
+      allocatedPaise: totalAllocPaise.toString(),
+      remainingUnallocatedPaise: updatedPayment.unallocatedPaise.toString(),
+      idempotentReplay: false,
+    };
+  });
+}
+
+export async function reverseAdvanceAllocationForShop(params: {
+  shopId: string;
+  actorUserId: string;
+  allocationId: string;
+  reason: string;
+}) {
+  const { shopId, actorUserId, allocationId, reason } = params;
+  return prisma.$transaction(async (tx) => {
+    const alloc = await tx.paymentAllocation.findFirst({
+      where: { id: allocationId, shopId },
+      include: {
+        payment: { select: { id: true, status: true, voucherNumber: true, unallocatedPaise: true } },
+      },
+    });
+    if (!alloc) {
+      throw new PaymentError('Payment allocation not found.', 404);
+    }
+    if (alloc.payment.status !== 'POSTED') {
+      throw new PaymentError('Cannot reverse allocation on a non-POSTED payment.', 400);
+    }
+
+    await tx.paymentAllocation.delete({ where: { id: alloc.id } });
+    const updatedPayment = await tx.partyPayment.update({
+      where: { id: alloc.payment.id },
+      data: { unallocatedPaise: alloc.payment.unallocatedPaise + alloc.amountPaise },
+    });
+
+    await recordAuditLog({
+      shopId,
+      actorUserId,
+      action: 'PAYMENT_ADVANCE_ALLOCATION_REVERSED',
+      entityType: 'PaymentAllocation',
+      entityId: alloc.id,
+      details: {
+        paymentId: alloc.payment.id,
+        voucherNumber: alloc.payment.voucherNumber,
+        restoredPaise: alloc.amountPaise.toString(),
+        remainingUnallocatedPaise: updatedPayment.unallocatedPaise.toString(),
+        reason,
+      },
+    }, tx);
+
+    return {
+      allocationId: alloc.id,
+      paymentId: alloc.payment.id,
+      restoredPaise: alloc.amountPaise.toString(),
+      remainingUnallocatedPaise: updatedPayment.unallocatedPaise.toString(),
+    };
+  });
+}
