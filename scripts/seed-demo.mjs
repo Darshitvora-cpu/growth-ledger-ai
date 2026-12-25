@@ -57,7 +57,7 @@ async function main() {
   const accMap = new Map();
   for (const [code, name, type] of coa) {
     const a = await prisma.account.create({
-      data: { shopId: shop.id, code, name, accountType: type },
+      data: { shopId: shop.id, code, name, type },
     });
     accMap.set(code, a.id);
   }
