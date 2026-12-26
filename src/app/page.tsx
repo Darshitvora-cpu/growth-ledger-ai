@@ -115,7 +115,7 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'dashboard' && shop && hasPermission(role, 'REPORTS_PROFIT_READ')) {
+    if (shop && hasPermission(role, 'REPORTS_PROFIT_READ')) {
       fetch('/api/reports?period=daily', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
@@ -638,7 +638,7 @@ export default function HomePage() {
                   shopId={shop.id}
                   shopState={shop.state}
                   role={role}
-                  onAuditRefresh={() => loadState(true)}
+                  onAuditRefresh={handleAssistantDataChanged}
                 />
               )}
               {txSubTab === 'purchases' && (
@@ -647,7 +647,7 @@ export default function HomePage() {
                   shopId={shop.id}
                   shopState={shop.state}
                   role={role}
-                  onAuditRefresh={() => loadState(true)}
+                  onAuditRefresh={handleAssistantDataChanged}
                 />
               )}
               {txSubTab === 'expenses' && (
@@ -655,7 +655,7 @@ export default function HomePage() {
                   key={`expenses-${dataRefreshKey}`}
                   shopId={shop.id}
                   role={role}
-                  onAuditRefresh={() => loadState(true)}
+                  onAuditRefresh={handleAssistantDataChanged}
                 />
               )}
               {txSubTab === 'payments' && (
@@ -663,7 +663,7 @@ export default function HomePage() {
                   key={`payments-${dataRefreshKey}`}
                   shopId={shop.id}
                   role={role}
-                  onAuditRefresh={() => loadState(true)}
+                  onAuditRefresh={handleAssistantDataChanged}
                 />
               )}
             </div>
@@ -674,7 +674,7 @@ export default function HomePage() {
               key={`products-${dataRefreshKey}`}
               shopId={shop.id}
               role={role}
-              onAuditRefresh={() => loadState(true)}
+              onAuditRefresh={handleAssistantDataChanged}
             />
           )}
 
@@ -730,7 +730,7 @@ export default function HomePage() {
                   key={`parties-${dataRefreshKey}`}
                   shopId={shop.id}
                   role={role}
-                  onAuditRefresh={() => loadState(true)}
+                  onAuditRefresh={handleAssistantDataChanged}
                 />
               )}
 
