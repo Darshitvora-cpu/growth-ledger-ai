@@ -591,6 +591,26 @@ export default function HomePage() {
 
           {activeTab === 'transactions' && (
             <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:hidden">
+                {[
+                  { label: 'Sales & Billing', action: () => { setActiveTab('transactions'); setTxSubTab('sales'); } },
+                  { label: 'Purchases', action: () => { setActiveTab('transactions'); setTxSubTab('purchases'); } },
+                  { label: 'Expenses', action: () => { setActiveTab('transactions'); setTxSubTab('expenses'); } },
+                  { label: 'Payments & Dues', action: () => { setActiveTab('transactions'); setTxSubTab('payments'); } },
+                  { label: 'Customers & Suppliers', action: () => setMoreSubTab('parties') },
+                  { label: 'Financial Reports', action: () => setMoreSubTab('reports') },
+                  { label: 'Settings & Team', action: () => setMoreSubTab('team') },
+                ].map((q) => (
+                  <button
+                    key={q.label}
+                    type="button"
+                    onClick={q.action}
+                    className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-left hover:border-blue-500"
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {[
                   { id: 'sales', label: 'Sales / POS' },
@@ -660,6 +680,26 @@ export default function HomePage() {
 
           {activeTab === 'more' && (
             <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:hidden">
+                {[
+                  { label: 'Sales & Billing', action: () => { setActiveTab('transactions'); setTxSubTab('sales'); } },
+                  { label: 'Purchases', action: () => { setActiveTab('transactions'); setTxSubTab('purchases'); } },
+                  { label: 'Expenses', action: () => { setActiveTab('transactions'); setTxSubTab('expenses'); } },
+                  { label: 'Payments & Dues', action: () => { setActiveTab('transactions'); setTxSubTab('payments'); } },
+                  { label: 'Customers & Suppliers', action: () => setMoreSubTab('parties') },
+                  { label: 'Financial Reports', action: () => setMoreSubTab('reports') },
+                  { label: 'Settings & Team', action: () => setMoreSubTab('team') },
+                ].map((q) => (
+                  <button
+                    key={q.label}
+                    type="button"
+                    onClick={q.action}
+                    className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-left hover:border-blue-500"
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {[
                   { id: 'reports', label: 'Financial Reports' },
