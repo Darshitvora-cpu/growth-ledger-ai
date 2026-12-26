@@ -965,14 +965,23 @@ export default function SalesPosSection({
                   : ''}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedInvoice(null)}
-              className="p-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
-              title="Close details"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-2.5 py-1 rounded border border-blue-200 bg-blue-50 text-blue-800 text-[11px] font-semibold hover:bg-blue-100"
+              >
+                Print / PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedInvoice(null)}
+                className="p-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                title="Close details"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-[11px]">
