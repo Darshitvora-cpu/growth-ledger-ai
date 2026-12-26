@@ -635,6 +635,37 @@ export default function HomePage() {
                       </div>
                     );
                   })()}
+                  {/* Animated Performance Bar Graph */}
+                  {(() => {
+                    const bars = [
+                      { label: 'Sales', val: Math.max(0, Number(dashReport.profitAndLoss?.netSalesPaise ?? '0')), color: 'bg-blue-600' },
+                      { label: 'Gross Profit', val: Math.max(0, Number(dashReport.profitAndLoss?.grossProfitPaise ?? '0')), color: 'bg-emerald-500' },
+                      { label: 'Expenses', val: Math.max(0, Number(dashReport.profitAndLoss?.operatingExpensesPaise ?? '0')), color: 'bg-amber-500' },
+                      { label: 'Net Profit', val: Math.max(0, Number(dashReport.profitAndLoss?.netProfitPaise ?? '0')), color: 'bg-indigo-500' },
+                    ];
+                    const maxVal = Math.max(1, ...bars.map((b) => b.val));
+                    return (
+                      <div className="pt-2 space-y-2">
+                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Financial Performance Graph</p>
+                        <div className="grid grid-cols-4 gap-3 items-end h-28 pt-2 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                          {bars.map((b) => {
+                            const pct = Math.max(8, Math.round((b.val / maxVal) * 100));
+                            return (
+                              <div key={b.label} className="flex flex-col items-center justify-end h-full gap-1">
+                                <div className="w-full max-w-[36px] bg-slate-200 dark:bg-slate-700 rounded-t-md h-20 flex items-end overflow-hidden">
+                                  <div
+                                    className={`w-full ${b.color} rounded-t-md motion-safe:transition-all motion-safe:duration-700`}
+                                    style={{ height: `${pct}%` }}
+                                  />
+                                </div>
+                                <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 truncate max-w-full">{b.label}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
             </section>

@@ -344,9 +344,26 @@ export default function VoiceAssistantSection({
   return (
     <section className="bg-white dark:bg-slate-900 border border-blue-200 rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-            <Bot className="w-4 h-4" />
+        <div className="flex items-center gap-2.5">
+          <div
+            className={`relative w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center shadow-sm ${
+              listening ? 'ring-4 ring-emerald-400/50 motion-safe:animate-pulse' : ''
+            }`}
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 32 32" className="w-7 h-7" fill="none">
+              <rect x="6" y="7" width="20" height="18" rx="6" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" />
+              <circle cx="12" cy="14" r="1.8" fill="currentColor" className={busy ? 'motion-safe:animate-ping' : ''} />
+              <circle cx="20" cy="14" r="1.8" fill="currentColor" className={busy ? 'motion-safe:animate-ping' : ''} />
+              <path
+                d={listening ? 'M11 20 Q16 23 21 20' : 'M12 20 Q16 22 20 20'}
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+              <line x1="16" y1="3" x2="16" y2="7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="16" cy="2.5" r="1.3" fill="#34D399" />
+            </svg>
           </div>
           <div>
             <h2 className="text-sm font-bold">Growth Ledger AI Voice Assistant</h2>
