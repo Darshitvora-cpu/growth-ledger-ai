@@ -255,9 +255,7 @@ export default function HomePage() {
     const authCard = (
       <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-            <Store className="w-5 h-5" />
-          </div>
+          <img src="/logo.png" alt="Growth Ledger AI" className="w-9 h-9 rounded-lg object-cover shadow-sm" />
           <div>
             <h2 className="text-lg font-bold">Growth Ledger AI</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">Secure Shop Account</p>
@@ -398,9 +396,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 dark:text-slate-100 pb-20 md:pb-0">
       <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-            <Store className="w-5 h-5" />
-          </div>
+          <img src="/logo.png" alt="Growth Ledger AI" className="w-9 h-9 rounded-lg object-cover shadow-sm" />
           <div>
             <p className="text-sm font-bold">{shop.name}</p>
             <p className="text-xs text-slate-500 dark:text-slate-400">

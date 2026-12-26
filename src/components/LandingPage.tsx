@@ -68,9 +68,7 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
       <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <a href="#" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shadow-sm">
-              <Store className="w-5 h-5" />
-            </div>
+            <img src="/logo.png" alt="Growth Ledger AI" className="w-9 h-9 rounded-lg object-cover shadow-sm" />
             <span className="text-base font-bold tracking-tight">Growth Ledger AI</span>
           </a>
           <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -104,7 +102,7 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
         <div className="lg:col-span-7 space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800">
             <Sparkles className="w-3.5 h-3.5" />
-            Built for Indian MSMEs &amp; Kirana Stores
+            Built for All Indian MSMEs: Pharmacy, Clothing, Utensils, Footwear, Kirana &amp; Retail
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
             Just Speak. Your Business Get Managed.
