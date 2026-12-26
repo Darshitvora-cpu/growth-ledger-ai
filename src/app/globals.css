@@ -3,5 +3,21 @@
 @tailwind utilities;
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  background-color: #F4F6FA;
+  color: #172033;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  @apply antialiased;
+}
+
+html.dark body {
+  background-color: #111827;
+  color: #F8FAFC;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
