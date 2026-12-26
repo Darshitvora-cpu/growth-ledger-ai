@@ -67,12 +67,10 @@ export default function HomePage() {
   const [moreSubTab, setMoreSubTab] = useState<'reports' | 'parties' | 'team'>('reports');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [dashReport, setDashReport] = useState<{
-    sales?: { grossBillingPaise?: string; netSalesExGstPaise?: string };
-    purchases?: { netPurchasesExGstPaise?: string };
-    expenses?: { totalExpensesPaise?: string };
-    profitAndLoss?: { grossProfitPaise?: string; netProfitPaise?: string };
-    balances?: { receivablesPaise?: string; payablesPaise?: string };
-    inventoryValuation?: { totalValuePaise?: string };
+    profitAndLoss?: { netSalesPaise?: string; grossProfitPaise?: string; netProfitPaise?: string; operatingExpensesPaise?: string };
+    purchaseSummary?: { netPurchasesPaise?: string };
+    balances?: { customerReceivablesSubledgerPaise?: string; supplierPayablesSubledgerPaise?: string };
+    inventoryValuation?: { subledgerValuePaise?: string };
   } | null>(null);
   const [user, setUser] = useState<UserDto | null>(null);
   const [shop, setShop] = useState<ShopDto | null>(null);
@@ -523,7 +521,7 @@ export default function HomePage() {
                   {[
                     {
                       label: 'Today Sales',
-                      value: formatINR(BigInt(dashReport?.sales?.grossBillingPaise ?? '0')),
+                      value: formatINR(BigInt(dashReport?.profitAndLoss?.netSalesPaise ?? '0')),
                       onClick: () => {
                         setActiveTab('more');
                         setMoreSubTab('reports');
@@ -531,7 +529,7 @@ export default function HomePage() {
                     },
                     {
                       label: 'Today Purchases',
-                      value: formatINR(BigInt(dashReport?.purchases?.netPurchasesExGstPaise ?? '0')),
+                      value: formatINR(BigInt(dashReport?.purchaseSummary?.netPurchasesPaise ?? '0')),
                       onClick: () => {
                         setActiveTab('more');
                         setMoreSubTab('reports');
@@ -539,7 +537,7 @@ export default function HomePage() {
                     },
                     {
                       label: 'Today Expenses',
-                      value: formatINR(BigInt(dashReport?.expenses?.totalExpensesPaise ?? '0')),
+                      value: formatINR(BigInt(dashReport?.profitAndLoss?.operatingExpensesPaise ?? '0')),
                       onClick: () => {
                         setActiveTab('more');
                         setMoreSubTab('reports');
@@ -555,7 +553,7 @@ export default function HomePage() {
                     },
                     {
                       label: 'Receivables',
-                      value: formatINR(BigInt(dashReport?.balances?.receivablesPaise ?? '0')),
+                      value: formatINR(BigInt(dashReport?.balances?.customerReceivablesSubledgerPaise ?? '0')),
                       onClick: () => {
                         setActiveTab('more');
                         setMoreSubTab('parties');
@@ -563,7 +561,7 @@ export default function HomePage() {
                     },
                     {
                       label: 'Payables',
-                      value: formatINR(BigInt(dashReport?.balances?.payablesPaise ?? '0')),
+                      value: formatINR(BigInt(dashReport?.balances?.supplierPayablesSubledgerPaise ?? '0')),
                       onClick: () => {
                         setActiveTab('more');
                         setMoreSubTab('parties');
@@ -571,7 +569,7 @@ export default function HomePage() {
                     },
                     {
                       label: 'Stock Value',
-                      value: formatINR(BigInt(dashReport?.inventoryValuation?.totalValuePaise ?? '0')),
+                      value: formatINR(BigInt(dashReport?.inventoryValuation?.subledgerValuePaise ?? '0')),
                       onClick: () => setActiveTab('inventory'),
                     },
                     {
