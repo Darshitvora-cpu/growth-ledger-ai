@@ -494,16 +494,29 @@ export default function VoiceAssistantSection({
         <button
           type="button"
           onClick={toggleVoice}
-          aria-label={listening ? 'Stop listening' : 'Tap to Speak'}
+          aria-label={listening ? 'Stop listening' : 'Tap Avatar to Speak'}
           aria-pressed={listening}
-          className={`px-3 py-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 min-h-[44px] ${
+          title={listening ? 'Listening... tap to stop' : 'Tap Avatar to Speak'}
+          className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 min-h-[44px] transition-all ${
             listening
-              ? 'border-red-500 bg-red-50 text-red-700 animate-pulse'
-              : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 hover:border-blue-400'
+              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-400/50'
+              : 'border-blue-200 dark:border-slate-700 bg-gradient-to-r from-blue-600 to-emerald-500 text-white hover:opacity-95 shadow-sm'
           }`}
         >
-          {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-          <span className="hidden sm:inline">{listening ? 'Stop' : 'Speak'}</span>
+          <svg viewBox="0 0 32 32" className="w-7 h-7 shrink-0" fill="none" aria-hidden="true">
+            <rect x="6" y="7" width="20" height="18" rx="6" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" />
+            <circle cx="12" cy="14" r="1.9" fill="currentColor" className="motion-safe:animate-pulse" />
+            <circle cx="20" cy="14" r="1.9" fill="currentColor" className="motion-safe:animate-pulse" />
+            <path
+              d={listening ? 'M10 20 Q16 24 22 20' : 'M12 20 Q16 22 20 20'}
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <line x1="16" y1="3" x2="16" y2="7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="16" cy="2.5" r="1.3" fill={listening ? '#34D399' : '#FDE047'} />
+          </svg>
+          <span className="hidden sm:inline">{listening ? 'Listening...' : 'Tap to Speak'}</span>
         </button>
         <input
           type="text"

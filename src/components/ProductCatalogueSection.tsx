@@ -713,6 +713,16 @@ export default function ProductCatalogueSection({
                     <span className="block text-[11px] text-slate-400">
                       Min: {formatQty(BigInt(p.minStockMilli))}
                     </span>
+                    {p.alertStatus === 'OUT_OF_STOCK' && (
+                      <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-semibold">
+                        Order Now
+                      </span>
+                    )}
+                    {p.alertStatus === 'LOW_STOCK' && (
+                      <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">
+                        Need to Order
+                      </span>
+                    )}
                   </td>
                   <td className="py-2.5 pr-3">
                     {p.alertStatus === 'OUT_OF_STOCK' ? (

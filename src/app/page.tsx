@@ -645,20 +645,28 @@ export default function HomePage() {
                     ];
                     const maxVal = Math.max(1, ...bars.map((b) => b.val));
                     return (
-                      <div className="pt-2 space-y-2">
-                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Financial Performance Graph</p>
-                        <div className="grid grid-cols-4 gap-3 items-end h-28 pt-2 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                      <div className="pt-2 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            Power BI Style Financial Performance
+                          </p>
+                          <span className="text-[10px] font-mono text-slate-400">Live ₹ Breakdown</span>
+                        </div>
+                        <div className="space-y-2 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                           {bars.map((b) => {
-                            const pct = Math.max(8, Math.round((b.val / maxVal) * 100));
+                            const pct = Math.max(6, Math.round((b.val / maxVal) * 100));
                             return (
-                              <div key={b.label} className="flex flex-col items-center justify-end h-full gap-1">
-                                <div className="w-full max-w-[36px] bg-slate-200 dark:bg-slate-700 rounded-t-md h-20 flex items-end overflow-hidden">
+                              <div key={b.label} className="space-y-1">
+                                <div className="flex items-center justify-between text-[11px]">
+                                  <span className="font-semibold text-slate-700 dark:text-slate-200">{b.label}</span>
+                                  <span className="font-mono font-bold tabular-nums">{formatINR(BigInt(b.val))}</span>
+                                </div>
+                                <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                   <div
-                                    className={`w-full ${b.color} rounded-t-md motion-safe:transition-all motion-safe:duration-700`}
-                                    style={{ height: `${pct}%` }}
+                                    className={`h-full ${b.color} rounded-full motion-safe:transition-all motion-safe:duration-700`}
+                                    style={{ width: `${pct}%` }}
                                   />
                                 </div>
-                                <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 truncate max-w-full">{b.label}</span>
                               </div>
                             );
                           })}
