@@ -57,6 +57,31 @@ function pickLangText(lang: 'en' | 'hi' | 'gu', texts: { en: string; hi: string;
   return texts[lang];
 }
 
+async function findActiveProductsForQuery(shopId: string, query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const all = await prisma.product.findMany({
+    where: { shopId, isActive: true },
+    orderBy: { name: 'asc' },
+    take: 500,
+  });
+  const exact = all.filter(
+    (p) =>
+      p.name.toLowerCase() === q ||
+      p.sku.toLowerCase() === q ||
+      (p.barcode && p.barcode.toLowerCase() === q)
+  );
+  if (exact.length > 0) return exact.slice(0, 5);
+  return all
+    .filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        (p.barcode && p.barcode.toLowerCase().includes(q))
+    )
+    .slice(0, 5);
+}
+
 function makeDeniedReply(params: {
   agentId: BusinessAgentId;
   intent: string;
@@ -193,10 +218,7 @@ export async function handleAssistantQuery(params: {
       return { ...base, mode: 'CLARIFY', answer: msg, spokenSummary: msg, groundedFacts: [], missingFields: missing, requiresConfirmation: false, draft: null };
     }
 
-    const matches = await prisma.product.findMany({
-      where: { shopId: params.shopId, isActive: true, name: { contains: parsed.slots.productQuery } },
-      take: 5,
-    });
+    const matches = await findActiveProductsForQuery(params.shopId, parsed.slots.productQuery!);
     if (matches.length === 0) {
       const msg = `No active product matched "${parsed.slots.productQuery}". Please check the product name in your catalogue.`;
       return { ...base, mode: 'CLARIFY', answer: msg, spokenSummary: msg, groundedFacts: [], missingFields: ['valid product'], requiresConfirmation: false, draft: null };
