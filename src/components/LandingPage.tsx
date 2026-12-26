@@ -128,36 +128,32 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
             </a>
           </div>
 
-          {/* Voice Assistant Preview Strip */}
-          <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="inline-flex items-center gap-2 font-semibold text-emerald-400">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                </span>
-                <Mic className="w-3.5 h-3.5" /> AI Voice Assistant (Demo Preview)
-              </span>
-              <div className="flex items-center gap-1" aria-hidden="true">
-                {[3, 6, 4, 7, 5].map((h, i) => (
-                  <span
-                    key={i}
-                    className="w-0.5 rounded-full bg-emerald-400/80 motion-safe:animate-pulse"
-                    style={{ height: `${h * 2}px`, animationDelay: `${i * 120}ms` }}
-                  />
+          {/* Animated Visual Showcase for Shopkeepers */}
+          <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-slate-800 shadow-lg">
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-2">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center motion-safe:animate-pulse">
+                <Mic className="w-5 h-5" />
+              </div>
+              <p className="text-[11px] font-bold">Speak in Any Language</p>
+              <div className="flex items-end gap-1 h-4" aria-hidden="true">
+                {[6, 12, 8, 14, 7].map((h, i) => (
+                  <span key={i} className="w-1 rounded-full bg-emerald-400 motion-safe:animate-pulse" style={{ height: `${h}px`, animationDelay: `${i * 110}ms` }} />
                 ))}
-                <span className="font-mono ml-2">23+ Languages</span>
               </div>
             </div>
-            <p className="font-medium text-white">&ldquo;Aaj 10 packet Maggi bechi cash mein.&rdquo;</p>
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
-              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">1. Speak</span>
-              <span>→</span>
-              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">2. AI Draft: 10 pcs Maggi ₹140</span>
-              <span>→</span>
-              <span className="px-2 py-0.5 rounded bg-emerald-900/60 border border-emerald-700 text-emerald-300 font-semibold">3. Confirm &amp; Post</span>
-              <span>→</span>
-              <span className="px-2 py-0.5 rounded bg-blue-900/60 border border-blue-700 text-blue-300">4. Stock &amp; P&amp;L Updated</span>
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-2">
+              <div className="w-10 h-10 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                <Barcode className="w-5 h-5 motion-safe:animate-bounce" />
+              </div>
+              <p className="text-[11px] font-bold">Scan Barcode</p>
+              <span className="text-[10px] font-mono text-blue-300">EAN-13 • UPC • POS</span>
+            </div>
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-2">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <p className="text-[11px] font-bold">Instant Profit &amp; Stock</p>
+              <span className="text-[10px] font-mono text-emerald-300">40 left • ₹2,450</span>
             </div>
           </div>
         </div>

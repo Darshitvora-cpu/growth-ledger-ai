@@ -675,6 +675,7 @@ export default function ProductCatalogueSection({
                 {canSeeCost && <th className="py-2 pr-3 font-semibold text-right">Purchase</th>}
                 <th className="py-2 pr-3 font-semibold text-right">Selling</th>
                 <th className="py-2 pr-3 font-semibold text-right">Stock</th>
+                {canSeeCost && <th className="py-2 pr-3 font-semibold text-right">Stock Value (₹)</th>}
                 <th className="py-2 pr-3 font-semibold">Status</th>
                 {canManage && <th className="py-2 font-semibold text-right">Action</th>}
               </tr>
@@ -724,6 +725,13 @@ export default function ProductCatalogueSection({
                       </span>
                     )}
                   </td>
+                  {canSeeCost && (
+                    <td className="py-2.5 pr-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                      {p.purchasePricePaise !== null
+                        ? formatINR((BigInt(p.currentStockMilli) * BigInt(p.purchasePricePaise)) / 1000n)
+                        : '—'}
+                    </td>
+                  )}
                   <td className="py-2.5 pr-3">
                     {p.alertStatus === 'OUT_OF_STOCK' ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-semibold">
