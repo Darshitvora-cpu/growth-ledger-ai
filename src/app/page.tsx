@@ -595,6 +595,48 @@ export default function HomePage() {
                   ))}
                 </div>
               )}
+
+              {canViewReports && dashReport && (
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold">Business Analysis</h2>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">Live Ledger &amp; Inventory Metrics</span>
+                  </div>
+                  {(() => {
+                    const sales = Number(dashReport.profitAndLoss?.netSalesPaise ?? '0');
+                    const gross = Number(dashReport.profitAndLoss?.grossProfitPaise ?? '0');
+                    const net = Number(dashReport.profitAndLoss?.netProfitPaise ?? '0');
+                    const exp = Number(dashReport.profitAndLoss?.operatingExpensesPaise ?? '0');
+                    const rec = BigInt(dashReport.balances?.customerReceivablesSubledgerPaise ?? '0');
+                    const pay = BigInt(dashReport.balances?.supplierPayablesSubledgerPaise ?? '0');
+                    const stk = BigInt(dashReport.inventoryValuation?.subledgerValuePaise ?? '0');
+                    const grossMargin = sales > 0 ? ((gross / sales) * 100).toFixed(1) : '0.0';
+                    const netMargin = sales > 0 ? ((net / sales) * 100).toFixed(1) : '0.0';
+                    const expRatio = sales > 0 ? ((exp / sales) * 100).toFixed(1) : '0.0';
+                    const netWorking = rec + stk - pay;
+                    return (
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                          <p className="text-slate-500 dark:text-slate-400">Gross Margin</p>
+                          <p className="text-base font-bold tabular-nums">{grossMargin}%</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                          <p className="text-slate-500 dark:text-slate-400">Net Margin</p>
+                          <p className="text-base font-bold tabular-nums">{netMargin}%</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                          <p className="text-slate-500 dark:text-slate-400">Expense Ratio</p>
+                          <p className="text-base font-bold tabular-nums">{expRatio}%</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                          <p className="text-slate-500 dark:text-slate-400">Net Working Position</p>
+                          <p className="text-base font-bold tabular-nums">{formatINR(netWorking)}</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
             </section>
           )}
 
