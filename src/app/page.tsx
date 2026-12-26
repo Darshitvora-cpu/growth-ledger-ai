@@ -448,15 +448,26 @@ export default function HomePage() {
       </header>
 
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-4 p-4">
-        {/* Desktop Sidebar */}
+        {/* Desktop Sidebar — All 10 Primary Modules */}
         <aside className="hidden md:flex md:w-56 shrink-0 flex-col gap-1.5">
-          {navItems.map((item) => (
+          {[
+            { label: 'AI Assistant', icon: <Mic className="w-4 h-4" />, active: activeTab === 'assistant', onClick: () => setActiveTab('assistant') },
+            { label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" />, active: activeTab === 'dashboard', onClick: () => setActiveTab('dashboard') },
+            { label: 'Sales & Billing', icon: <Receipt className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'sales', onClick: () => { setActiveTab('transactions'); setTxSubTab('sales'); } },
+            { label: 'Purchases', icon: <Package className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'purchases', onClick: () => { setActiveTab('transactions'); setTxSubTab('purchases'); } },
+            { label: 'Expenses', icon: <Receipt className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'expenses', onClick: () => { setActiveTab('transactions'); setTxSubTab('expenses'); } },
+            { label: 'Inventory', icon: <Package className="w-4 h-4" />, active: activeTab === 'inventory', onClick: () => setActiveTab('inventory') },
+            { label: 'Customers & Suppliers', icon: <Users className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'parties', onClick: () => { setActiveTab('more'); setMoreSubTab('parties'); } },
+            { label: 'Payments & Dues', icon: <Receipt className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'payments', onClick: () => { setActiveTab('transactions'); setTxSubTab('payments'); } },
+            { label: 'Reports & GST', icon: <BarChart3 className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'reports', onClick: () => { setActiveTab('more'); setMoreSubTab('reports'); } },
+            { label: 'Settings & Team', icon: <ShieldCheck className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'team', onClick: () => { setActiveTab('more'); setMoreSubTab('team'); } },
+          ].map((item) => (
             <button
-              key={item.id}
+              key={item.label}
               type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors ${
-                activeTab === item.id
+              onClick={item.onClick}
+              className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-colors ${
+                item.active
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
