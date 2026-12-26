@@ -180,27 +180,112 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
         </div>
       </section>
 
-      {/* D. Product Solution (10 Feature Cards) */}
+      {/* D. 3 Things That Run Automatically (Visual Illustrated Cards) */}
       <section id="features" className="max-w-6xl mx-auto px-4 py-12 space-y-6">
-        <div className="max-w-2xl">
-          <h2 className="text-2xl font-bold">Everything Your Shop Needs in One Place</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Voice-first workflows backed by a deterministic 17-account double-entry ledger.
+        <div className="text-center max-w-2xl mx-auto space-y-1">
+          <h2 className="text-2xl sm:text-3xl font-bold">3 Things That Run Automatically</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            No typing bills. No complex spreadsheets.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-          {FEATURES.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div key={f.title} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950 text-[#2563EB] dark:text-blue-400 flex items-center justify-center">
-                  <Icon className="w-4 h-4" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+          {/* Card 1: AI Voice Ledger */}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+            <div className="h-44 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center p-4">
+              <svg viewBox="0 0 220 120" className="w-full h-full max-w-[220px]" fill="none" aria-hidden="true">
+                <rect x="20" y="18" width="46" height="84" rx="10" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
+                <circle cx="43" cy="54" r="10" fill="#DBEAFE" />
+                <rect x="40" y="47" width="6" height="11" rx="3" fill="#2563EB" />
+                <g className="motion-safe:animate-pulse">
+                  <line x1="78" y1="58" x2="78" y2="62" stroke="#2563EB" strokeWidth="3" strokeLinecap="round" />
+                  <line x1="86" y1="46" x2="86" y2="74" stroke="#10B981" strokeWidth="3" strokeLinecap="round" />
+                  <line x1="94" y1="36" x2="94" y2="84" stroke="#2563EB" strokeWidth="3" strokeLinecap="round" />
+                  <line x1="102" y1="48" x2="102" y2="72" stroke="#10B981" strokeWidth="3" strokeLinecap="round" />
+                  <line x1="110" y1="55" x2="110" y2="65" stroke="#2563EB" strokeWidth="3" strokeLinecap="round" />
+                </g>
+                <rect x="124" y="20" width="76" height="80" rx="10" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+                <circle cx="138" cy="38" r="5" fill="#16A34A" />
+                <rect x="148" y="35" width="40" height="6" rx="3" fill="#CBD5E1" />
+                <circle cx="138" cy="60" r="5" fill="#16A34A" />
+                <rect x="148" y="57" width="34" height="6" rx="3" fill="#CBD5E1" />
+                <circle cx="138" cy="82" r="5" fill="#16A34A" />
+                <rect x="148" y="79" width="42" height="6" rx="3" fill="#CBD5E1" />
+              </svg>
+            </div>
+            <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-sm">AI Voice Ledger</p>
+                  <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Voice</span>
                 </div>
-                <p className="font-bold">{f.title}</p>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{f.desc}</p>
+                <p className="text-slate-600 dark:text-slate-400 mt-1">Speak sales, udhaar &amp; payouts in your language.</p>
               </div>
-            );
-          })}
+              <a href="#auth-card" onClick={() => onSelectAuth('register')} className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline pt-1">
+                Try Voice →
+              </a>
+            </div>
+          </div>
+
+          {/* Card 2: Live Profit & Loss */}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+            <div className="h-44 bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center p-4">
+              <svg viewBox="0 0 220 120" className="w-full h-full max-w-[220px]" fill="none" aria-hidden="true">
+                <rect x="18" y="22" width="110" height="76" rx="10" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+                <rect x="30" y="64" width="12" height="22" rx="3" fill="#93C5FD" />
+                <rect x="48" y="52" width="12" height="34" rx="3" fill="#3B82F6" />
+                <rect x="66" y="42" width="12" height="44" rx="3" fill="#2563EB" />
+                <rect x="84" y="34" width="12" height="52" rx="3" fill="#10B981" className="motion-safe:animate-pulse" />
+                <rect x="102" y="46" width="12" height="40" rx="3" fill="#16A34A" />
+                <circle cx="170" cy="46" r="22" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+                <circle cx="170" cy="46" r="13" stroke="#2563EB" strokeWidth="6" strokeDasharray="55 30" />
+                <rect x="142" y="76" width="56" height="24" rx="6" fill="#DCFCE7" stroke="#16A34A" strokeWidth="1.5" />
+                <text x="170" y="92" textAnchor="middle" fill="#15803D" fontSize="10" fontWeight="bold">₹18,450 ↑</text>
+              </svg>
+            </div>
+            <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-sm">Live Profit &amp; Loss</p>
+                  <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">₹18,450 ↑</span>
+                </div>
+                <p className="text-slate-600 dark:text-slate-400 mt-1">See today&apos;s net profit &amp; expenses instantly.</p>
+              </div>
+              <a href="#demo-preview" className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline pt-1">
+                View Profit →
+              </a>
+            </div>
+          </div>
+
+          {/* Card 3: Smart Stock Alerts */}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+            <div className="h-44 bg-gradient-to-br from-amber-50 to-emerald-50 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center p-4">
+              <svg viewBox="0 0 220 120" className="w-full h-full max-w-[220px]" fill="none" aria-hidden="true">
+                <rect x="22" y="24" width="76" height="72" rx="10" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+                <rect x="34" y="38" width="22" height="18" rx="4" fill="#3B82F6" />
+                <rect x="62" y="38" width="22" height="18" rx="4" fill="#2563EB" />
+                <rect x="34" y="62" width="22" height="18" rx="4" fill="#60A5FA" />
+                <rect x="62" y="62" width="22" height="18" rx="4" fill="#10B981" />
+                <circle cx="96" cy="30" r="10" fill="#16A34A" />
+                <path d="M92 30 L95 33 L101 27" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="122" y="34" width="76" height="62" rx="10" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="2" />
+                <circle cx="160" cy="54" r="11" fill="#FEF3C7" className="motion-safe:animate-pulse" />
+                <text x="160" y="58" textAnchor="middle" fill="#D97706" fontSize="13" fontWeight="bold">!</text>
+                <text x="160" y="82" textAnchor="middle" fill="#92400E" fontSize="9" fontWeight="bold">Low Stock Alert</text>
+              </svg>
+            </div>
+            <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-sm">Smart Stock Alerts</p>
+                  <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Low Stock</span>
+                </div>
+                <p className="text-slate-600 dark:text-slate-400 mt-1">Auto-deducts sold items &amp; warns before stock ends.</p>
+              </div>
+              <a href="#auth-card" onClick={() => onSelectAuth('register')} className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline pt-1">
+                Check Stock →
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
