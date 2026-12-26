@@ -129,17 +129,36 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
           </div>
 
           {/* Voice Assistant Preview Strip */}
-          <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 space-y-2 text-xs">
+          <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 space-y-2.5 text-xs">
             <div className="flex items-center justify-between text-slate-400">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
+              <span className="inline-flex items-center gap-2 font-semibold text-emerald-400">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                </span>
                 <Mic className="w-3.5 h-3.5" /> AI Voice Assistant (Demo Preview)
               </span>
-              <span className="font-mono">HI • GU • EN</span>
+              <div className="flex items-center gap-1" aria-hidden="true">
+                {[3, 6, 4, 7, 5].map((h, i) => (
+                  <span
+                    key={i}
+                    className="w-0.5 rounded-full bg-emerald-400/80 motion-safe:animate-pulse"
+                    style={{ height: `${h * 2}px`, animationDelay: `${i * 120}ms` }}
+                  />
+                ))}
+                <span className="font-mono ml-2">23+ Languages</span>
+              </div>
             </div>
             <p className="font-medium text-white">&ldquo;Aaj 10 packet Maggi bechi cash mein.&rdquo;</p>
-            <p className="text-slate-300">
-              Draft Ready: Sale • 10 pcs Maggi • ₹140.00 • Cash (1001) → <span className="text-emerald-400 font-semibold">Confirm &amp; Post</span>
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
+              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">1. Speak</span>
+              <span>→</span>
+              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">2. AI Draft: 10 pcs Maggi ₹140</span>
+              <span>→</span>
+              <span className="px-2 py-0.5 rounded bg-emerald-900/60 border border-emerald-700 text-emerald-300 font-semibold">3. Confirm &amp; Post</span>
+              <span>→</span>
+              <span className="px-2 py-0.5 rounded bg-blue-900/60 border border-blue-700 text-blue-300">4. Stock &amp; P&amp;L Updated</span>
+            </div>
           </div>
         </div>
 

@@ -272,7 +272,10 @@ export function detectIntent(
 
   // 5. Sale (BIZ-02)
   // e.g. "Aaj 10 packet Maggi bechi" | "Sell 2 Maggi cash" | "10 pkt Maggi Ramesh ko udhaar bechi"
-  if (/\b(bechi|becha|becho|bech|vechi|vechya|vech|sell|sold|sale\s+\d|bill\s+\d)\b/i.test(lower)) {
+  if (
+    /\b(bechi|becha|becho|bech|vechi|vechya|vech|sell|sold|sale\s+\d|bill\s+\d)\b/i.test(lower) ||
+    /(बेची|बेचा|बेचो|बेच|વેચ્યા|વેચી|વેચ)/.test(lower)
+  ) {
     const qtyUnitProd = normalizedText.match(
       new RegExp(`(\\d+(?:\\.\\d{1,3})?)\\s*${UNIT_PATTERN}?\\s+([A-Za-z0-9\\u0900-\\u097F\\u0A80-\\u0AFF\\s]{2,35})`, 'i')
     );

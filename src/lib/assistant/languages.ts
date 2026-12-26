@@ -133,3 +133,24 @@ export function normalizeTranscript(raw: string): string {
 
   return text.replace(/\s+/g, ' ').trim();
 }
+
+/**
+ * Auto-detect input language from Unicode script or common Romanized tokens.
+ * Extensible to any language without restricting to 3 languages.
+ */
+export function detectInputLanguage(text: string): string {
+  const raw = text.trim();
+  if (/[\u0900-\u097F]/.test(raw)) return 'hi';
+  if (/[\u0A80-\u0AFF]/.test(raw)) return 'gu';
+  if (/[\u0980-\u09FF]/.test(raw)) return 'bn';
+  if (/[\u0B80-\u0BFF]/.test(raw)) return 'ta';
+  if (/[\u0C00-\u0C7F]/.test(raw)) return 'te';
+  if (/[\u0C80-\u0CFF]/.test(raw)) return 'kn';
+  if (/[\u0D00-\u0D7F]/.test(raw)) return 'ml';
+  if (/[\u0A00-\u0A7F]/.test(raw)) return 'pa';
+  if (/[\u0600-\u06FF]/.test(raw)) return 'ur';
+  if (/[\u0B00-\u0B7F]/.test(raw)) return 'or';
+  if (/\b(aaje|vechya|napho|ketla|aavya|kharcho|lidha)\b/i.test(raw)) return 'gu';
+  if (/\b(aaj|bechi|kharida|kitna|kitni|paisa|udhaar|bacha|munafa)\b/i.test(raw)) return 'hi';
+  return 'en';
+}
