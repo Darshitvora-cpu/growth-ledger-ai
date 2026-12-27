@@ -9,12 +9,14 @@ import {
   Globe,
   MessageCircle,
   Mic,
+  Moon,
   Package,
   Receipt,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Store,
+  Sun,
   TrendingUp,
 } from 'lucide-react';
 
@@ -61,6 +63,25 @@ const FAQS = [
 
 export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps) {
   const [demoTab, setDemoTab] = useState<'sale' | 'expense' | 'profit'>('sale');
+  const [isDark, setIsDark] = useState(false);
+
+  React.useEffect(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('gl_theme') : null;
+    const dark = saved === 'dark';
+    setIsDark(dark);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', dark);
+    }
+  }, []);
+
+  function toggleLandingTheme() {
+    const next = !isDark;
+    setIsDark(next);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('gl_theme', next ? 'dark' : 'light');
+      document.documentElement.classList.toggle('dark', next);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] dark:bg-[#111827] text-[#172033] dark:text-[#F8FAFC]">
@@ -69,7 +90,9 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <a href="#" className="flex items-center gap-2.5">
             <img src="/logo.png" alt="Growth Ledger AI" className="w-9 h-9 rounded-lg object-cover shadow-sm" />
-            <span className="text-base font-bold tracking-tight">Growth Ledger AI</span>
+            <span className="text-lg font-extrabold tracking-tight bg-gradient-to-r from-blue-600 via-emerald-500 to-indigo-600 bg-clip-text text-transparent">
+              Growth Ledger AI
+            </span>
           </a>
           <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
             <a href="#features" className="hover:text-[#2563EB]">Features</a>
@@ -79,6 +102,14 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
             <a href="#faq" className="hover:text-[#2563EB]">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Toggle theme"
+              onClick={toggleLandingTheme}
+              className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
             <a
               href="#auth-card"
               onClick={() => onSelectAuth('login')}
