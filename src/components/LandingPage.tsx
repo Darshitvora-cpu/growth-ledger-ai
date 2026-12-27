@@ -64,6 +64,16 @@ const FAQS = [
 export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps) {
   const [demoTab, setDemoTab] = useState<'sale' | 'expense' | 'profit'>('sale');
   const [isDark, setIsDark] = useState(false);
+  const [walkthroughStep, setWalkthroughStep] = useState(0);
+  const [walkthroughPlaying, setWalkthroughPlaying] = useState(true);
+
+  React.useEffect(() => {
+    if (!walkthroughPlaying) return;
+    const id = setInterval(() => {
+      setWalkthroughStep((s) => (s + 1) % 4);
+    }, 3200);
+    return () => clearInterval(id);
+  }, [walkthroughPlaying]);
 
   React.useEffect(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('gl_theme') : null;
@@ -98,6 +108,7 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
             <a href="#features" className="hover:text-[#2563EB]">Features</a>
             <a href="#how-it-works" className="hover:text-[#2563EB]">How It Works</a>
             <a href="#demo-preview" className="hover:text-[#2563EB]">Benefits</a>
+            <a href="#watch-demo" className="hover:text-[#2563EB]">Watch Demo</a>
             <a href="#pricing" className="hover:text-[#2563EB]">Pricing</a>
             <a href="#faq" className="hover:text-[#2563EB]">FAQ</a>
           </nav>
@@ -385,7 +396,7 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
         </div>
       </section>
 
-      {/* F. Interactive Product Preview */}
+      {/* Interactive Product Preview */}
       <section id="demo-preview" className="max-w-6xl mx-auto px-4 py-12 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -430,6 +441,84 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
               <p className="font-mono">Net Sales: ₹1,047.62 • COGS: ₹750.00 • Gross Profit: ₹297.62 • Expenses: ₹250.00 • Net Profit: ₹47.62</p>
             </>
           )}
+        </div>
+      </section>
+
+      {/* Watch Demo — Auto-Playing Shopkeeper Walkthrough */}
+      <section id="watch-demo" className="max-w-6xl mx-auto px-4 pb-12">
+        <div className="rounded-2xl bg-slate-900 text-white border border-slate-800 p-6 space-y-4 shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                Interactive Shopkeeper Walkthrough
+              </span>
+              <h3 className="text-lg font-bold">Watch How Growth Ledger AI Works in 12 Seconds</h3>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setWalkthroughPlaying((p) => !p)}
+                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 font-semibold"
+              >
+                {walkthroughPlaying ? 'Pause' : 'Play'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setWalkthroughStep((s) => (s + 1) % 4)}
+                className="px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 font-semibold"
+              >
+                Next Step →
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2 text-[11px] font-semibold">
+            {['1. Speak or Scan', '2. Confirm Draft', '3. Stock & Invoice', '4. Profit & WhatsApp'].map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => { setWalkthroughStep(i); setWalkthroughPlaying(false); }}
+                className={`p-2 rounded-lg text-left border transition-colors ${
+                  walkthroughStep === i
+                    ? 'bg-blue-600/20 border-blue-500 text-white'
+                    : 'bg-slate-800/60 border-slate-800 text-slate-400'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 min-h-[110px] flex flex-col justify-center gap-2 text-xs">
+            {walkthroughStep === 0 && (
+              <>
+                <p className="text-emerald-400 font-semibold">Step 1: Shopkeeper speaks or scans barcode</p>
+                <p className="text-base font-bold">&ldquo;Aaj 10 packet Maggi bechi cash mein.&rdquo;</p>
+                <p className="text-slate-400">Works in Hindi, Gujarati, English &amp; Hinglish — or tap Scan for EAN-13/UPC.</p>
+              </>
+            )}
+            {walkthroughStep === 1 && (
+              <>
+                <p className="text-blue-400 font-semibold">Step 2: AI prepares a verified draft (zero guesswork)</p>
+                <p className="text-base font-bold">Sale Draft: 10 pcs Maggi • ₹140.00 • Cash (1001)</p>
+                <p className="text-slate-400">Shopkeeper reviews quantity &amp; price and taps Confirm &amp; Post.</p>
+              </>
+            )}
+            {walkthroughStep === 2 && (
+              <>
+                <p className="text-emerald-400 font-semibold">Step 3: Inventory &amp; Double-Entry Ledger update atomically</p>
+                <p className="text-base font-bold">Stock: 50 → 40 pcs • Invoice INV-00012 Generated</p>
+                <p className="text-slate-400">Dr Cash ₹140.00 / Cr Sales &amp; Output GST ₹140.00 (Balanced).</p>
+              </>
+            )}
+            {walkthroughStep === 3 && (
+              <>
+                <p className="text-emerald-400 font-semibold">Step 4: Live Profit &amp; One-Tap WhatsApp Invoice</p>
+                <p className="text-base font-bold">Dashboard Net Profit Updated • Ready to Share on WhatsApp</p>
+                <p className="text-slate-400">Print / PDF invoice or send a wa.me bill summary to the customer.</p>
+              </>
+            )}
+          </div>
         </div>
       </section>
 
