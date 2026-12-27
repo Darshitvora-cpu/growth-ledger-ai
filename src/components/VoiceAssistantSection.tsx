@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Barcode,
   Bot,
   CheckCircle2,
   Mic,
@@ -12,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { VOICE_LANGUAGES } from '@/lib/assistant/languages';
+import BarcodeScannerModal from '@/components/BarcodeScannerModal';
 
 interface SpeechRecognitionErrorEventLike {
   error?: string;
@@ -67,6 +69,7 @@ export default function VoiceAssistantSection({
   const [input, setInput] = useState('');
   const [inputMode, setInputMode] = useState<'TEXT' | 'VOICE'>('TEXT');
   const [listening, setListening] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
   const [busy, setBusy] = useState(false);
   const [voiceNote, setVoiceNote] = useState('');
@@ -518,6 +521,16 @@ export default function VoiceAssistantSection({
           </svg>
           <span className="hidden sm:inline">{listening ? 'Listening...' : 'Tap to Speak'}</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setScannerOpen(true)}
+          aria-label="Scan Barcode"
+          title="Scan Barcode"
+          className="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-blue-400 inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold"
+        >
+          <Barcode className="w-4 h-4" />
+          <span className="hidden sm:inline">Scan</span>
+        </button>
         <input
           type="text"
           value={input}
@@ -534,6 +547,22 @@ export default function VoiceAssistantSection({
           <span>Send</span>
         </button>
       </form>
+      <BarcodeScannerModal
+        open={scannerOpen}
+        title="Scan Barcode in AI Assistant"
+        onClose={() => setScannerOpen(false)}
+        onDetected={(code) => {
+          void fetch(`/api/products/barcode/${encodeURIComponent(code)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              if (d?.product?.name) {
+                setInput(`Sell 1 ${d.product.name}`);
+              } else {
+                setInput(code);
+              }
+            });
+        }}
+      />
     </section>
   );
 }
