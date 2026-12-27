@@ -161,21 +161,62 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
         </div>
       </section>
 
-      {/* C. Problem Section */}
+      {/* C. Built for Growing Businesses (Khatabook-style Illustrated Cards) */}
       <section className="bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 py-12">
-        <div className="max-w-6xl mx-auto px-4 space-y-6">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold">Why Traditional Accounting Fails Shopkeepers</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Busy retail counters don&apos;t have time for complex ERP screens.
+        <div className="max-w-6xl mx-auto px-4 space-y-8">
+          <div className="text-center max-w-2xl mx-auto space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+              Powerful Features To Help You
             </p>
+            <h2 className="text-2xl sm:text-3xl font-bold">Built with features for growing businesses</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            {PROBLEMS.map((p) => (
-              <div key={p} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium">
-                {p}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+            <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold">Business management on the go</h3>
+                <p className="text-slate-600 dark:text-slate-300">Use Growth Ledger AI across desktop and mobile devices.</p>
+                <ul className="space-y-1.5 pt-1 text-slate-700 dark:text-slate-200">
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Real-time stock &amp; ledger sync across devices</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Role-based access for Owner, Manager &amp; Cashier</li>
+                </ul>
               </div>
-            ))}
+              <svg viewBox="0 0 280 110" className="w-full h-28" fill="none" aria-hidden="true">
+                <circle cx="52" cy="48" r="16" fill="#FDBA74" />
+                <path d="M36 44 C36 30, 68 30, 68 44" fill="#1E293B" />
+                <path d="M26 105 C26 78, 78 78, 78 105" fill="#2563EB" />
+                <circle cx="115" cy="36" r="16" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" className="motion-safe:animate-pulse" />
+                <line x1="115" y1="36" x2="115" y2="27" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" />
+                <line x1="115" y1="36" x2="122" y2="36" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" />
+                <rect x="155" y="26" width="95" height="72" rx="10" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+                <rect x="168" y="42" width="52" height="8" rx="4" fill="#2563EB" />
+                <rect x="168" y="58" width="68" height="6" rx="3" fill="#CBD5E1" />
+                <rect x="168" y="72" width="46" height="6" rx="3" fill="#10B981" />
+                <circle cx="245" cy="30" r="11" fill="#16A34A" />
+                <path d="M240 30 L244 34 L250 27" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold">One app for all your business needs</h3>
+                <p className="text-slate-600 dark:text-slate-300">Smart features for Pharmacy, Clothing, Kirana &amp; Retail.</p>
+                <ul className="space-y-1.5 pt-1 text-slate-700 dark:text-slate-200">
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> One place for all credit/debit &amp; GST entries</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Faster collection with one-tap WhatsApp reminders</li>
+                </ul>
+              </div>
+              <svg viewBox="0 0 280 110" className="w-full h-28" fill="none" aria-hidden="true">
+                <circle cx="52" cy="48" r="16" fill="#FDBA74" />
+                <path d="M36 44 C36 30, 68 30, 68 44" fill="#0F172A" />
+                <path d="M26 105 C26 78, 78 78, 78 105" fill="#10B981" />
+                <rect x="108" y="28" width="76" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+                <text x="146" y="58" textAnchor="middle" fill="#16A34A" fontSize="16" fontWeight="bold">₹5,000</text>
+                <text x="146" y="76" textAnchor="middle" fill="#64748B" fontSize="9">Khata Settled</text>
+                <circle cx="222" cy="54" r="22" fill="#DCFCE7" stroke="#16A34A" strokeWidth="2" className="motion-safe:animate-pulse" />
+                <path d="M214 54 L220 60 L232 48" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
           </div>
         </div>
       </section>
