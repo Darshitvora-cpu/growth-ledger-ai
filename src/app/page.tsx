@@ -63,7 +63,7 @@ interface AuditDto {
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [dataRefreshKey, setDataRefreshKey] = useState(0);
-  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'notifications' | 'more'>('assistant');
+  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'notifications' | 'governance' | 'more'>('assistant');
   const [dashPeriod, setDashPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'>('daily');
   const [txSubTab, setTxSubTab] = useState<'sales' | 'purchases' | 'expenses' | 'payments'>('sales');
   const [moreSubTab, setMoreSubTab] = useState<'reports' | 'parties' | 'team'>('reports');
@@ -457,6 +457,7 @@ export default function HomePage() {
             { label: 'Payments & Dues', icon: <Receipt className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'payments', onClick: () => { setActiveTab('transactions'); setTxSubTab('payments'); } },
             { label: 'Reports & GST', icon: <BarChart3 className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'reports', onClick: () => { setActiveTab('more'); setMoreSubTab('reports'); } },
             { label: 'Notifications', icon: <Bell className="w-4 h-4" />, active: activeTab === 'notifications', onClick: () => setActiveTab('notifications') },
+            { label: 'Agent & Cost Governance', icon: <ShieldCheck className="w-4 h-4" />, active: activeTab === 'governance', onClick: () => setActiveTab('governance') },
             { label: 'Settings & Team', icon: <ShieldCheck className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'team', onClick: () => { setActiveTab('more'); setMoreSubTab('team'); } },
           ].map((item) => (
             <button
@@ -789,6 +790,77 @@ export default function HomePage() {
               role={role}
               onAuditRefresh={handleAssistantDataChanged}
             />
+          )}
+
+          {activeTab === 'governance' && (
+            <section className="space-y-4 text-xs">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-bold">Agent &amp; Cost Governance Dashboard</h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    13 In-App Business Agents • Single-Model Architecture • Per-JTBD Cost &amp; Audit Tracking
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+                  Tier A Deterministic: ₹0.00 / op
+                </span>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+                <h3 className="text-xs font-bold mb-2">JTBD Operations &amp; Cost Matrix</h3>
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th className="py-2 pr-3 font-semibold">Agent</th>
+                      <th className="py-2 pr-3 font-semibold">JTBD</th>
+                      <th className="py-2 pr-3 font-semibold">Execution</th>
+                      <th className="py-2 pr-3 font-semibold">Safety Gate</th>
+                      <th className="py-2 font-semibold text-right">Cost / Op</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {[
+                      ['BIZ-01', 'Intent Detection & Language Routing', 'Deterministic Fast-Path', 'Read-Only', '₹0.00'],
+                      ['BIZ-02', 'Sales & POS Billing', 'Validated Prisma Tx', 'Confirm Required', '₹0.00'],
+                      ['BIZ-03', 'Purchase & ITC Recording', 'Validated Prisma Tx', 'Confirm Required', '₹0.00'],
+                      ['BIZ-04', 'Inventory & FIFO/WAvg Valuation', 'Deterministic Engine', 'Confirm Required', '₹0.00'],
+                      ['BIZ-05', '17-Account Double-Entry GL', 'Balanced Journal Tx', 'Server-Enforced', '₹0.00'],
+                      ['BIZ-06', 'P&L, GST & Custom Date Reports', 'Live SQL Aggregation', 'RBAC Gated', '₹0.00'],
+                      ['BIZ-08', 'Expense Recording & Reversal', 'Validated Prisma Tx', 'Confirm Required', '₹0.00'],
+                      ['BIZ-09', 'Customer & Supplier Khata', 'Party Ledger Service', 'RBAC Gated', '₹0.00'],
+                      ['BIZ-10', 'Payments & Advance Allocation', 'Allocation Tx', 'Confirm Required', '₹0.00'],
+                      ['BIZ-13', 'WhatsApp wa.me Sharing', 'User-Initiated Link', 'Preview Required', '₹0.00'],
+                    ].map(([id, jtbd, mode, gate, cost]) => (
+                      <tr key={id}>
+                        <td className="py-2 pr-3 font-mono font-semibold text-blue-600 dark:text-blue-400">{id}</td>
+                        <td className="py-2 pr-3 font-medium">{jtbd}</td>
+                        <td className="py-2 pr-3 text-slate-600 dark:text-slate-300">{mode}</td>
+                        <td className="py-2 pr-3 text-emerald-700 dark:text-emerald-400 font-semibold">{gate}</td>
+                        <td className="py-2 text-right font-mono font-bold">{cost}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+                <h3 className="text-xs font-bold">Recent Operation Audit Trail ({auditLogs.length})</h3>
+                {auditLogs.length === 0 ? (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">No recent operations recorded yet.</p>
+                ) : (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {auditLogs.slice(0, 10).map((log) => (
+                      <div key={log.id} className="py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                        <span>
+                          <strong className="font-mono">{log.action}</strong> • {log.actorUser.fullName} ({log.entityType})
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400">{new Date(log.createdAt).toLocaleString('en-IN')}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
           )}
 
           {activeTab === 'notifications' && (
