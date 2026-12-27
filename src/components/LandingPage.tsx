@@ -168,32 +168,31 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
             </a>
           </div>
 
-          {/* Animated Visual Showcase for Shopkeepers */}
-          <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-slate-800 shadow-lg">
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center motion-safe:animate-pulse">
-                <Mic className="w-5 h-5" />
-              </div>
-              <p className="text-[11px] font-bold">Speak in Any Language</p>
-              <div className="flex items-end gap-1 h-4" aria-hidden="true">
-                {[6, 12, 8, 14, 7].map((h, i) => (
-                  <span key={i} className="w-1 rounded-full bg-emerald-400 motion-safe:animate-pulse" style={{ height: `${h}px`, animationDelay: `${i * 110}ms` }} />
-                ))}
-              </div>
+          {/* Animated AI Robot Assistant Hero Card */}
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-slate-800 shadow-lg flex flex-col sm:flex-row items-center gap-4">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center shrink-0 shadow-md ring-4 ring-emerald-400/20">
+              <svg viewBox="0 0 48 48" className="w-14 h-14 text-white" fill="none" aria-hidden="true">
+                <line x1="24" y1="4" x2="24" y2="10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="24" cy="3.5" r="2.5" fill="#34D399" className="motion-safe:animate-ping" />
+                <rect x="9" y="10" width="30" height="24" rx="8" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="2.2" />
+                <circle cx="18" cy="20" r="2.6" fill="#34D399" className="motion-safe:animate-pulse" />
+                <circle cx="30" cy="20" r="2.6" fill="#34D399" className="motion-safe:animate-pulse" />
+                <path d="M17 28 Q24 32 31 28" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                <rect x="14" y="36" width="20" height="6" rx="3" fill="currentColor" fillOpacity="0.25" />
+              </svg>
             </div>
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center">
-                <Barcode className="w-5 h-5 motion-safe:animate-bounce" />
+            <div className="flex-1 text-center sm:text-left space-y-1.5">
+              <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                Your 24×7 AI Business Munim
+              </p>
+              <p className="text-sm font-bold">
+                &ldquo;Namaste! Speak or Scan — I&apos;ll update your Billing, Stock &amp; GST.&rdquo;
+              </p>
+              <div className="flex flex-wrap justify-center sm:justify-start gap-2 text-[11px] text-slate-300">
+                <span className="px-2 py-0.5 rounded bg-white/10">Voice (23+ Languages)</span>
+                <span className="px-2 py-0.5 rounded bg-white/10">Barcode POS</span>
+                <span className="px-2 py-0.5 rounded bg-white/10">Auto P&amp;L</span>
               </div>
-              <p className="text-[11px] font-bold">Scan Barcode</p>
-              <span className="text-[10px] font-mono text-blue-300">EAN-13 • UPC • POS</span>
-            </div>
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5" />
-              </div>
-              <p className="text-[11px] font-bold">Instant Profit &amp; Stock</p>
-              <span className="text-[10px] font-mono text-emerald-300">40 left • ₹2,450</span>
             </div>
           </div>
         </div>
