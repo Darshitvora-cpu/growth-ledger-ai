@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   BarChart3,
+  Bell,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -62,7 +63,8 @@ interface AuditDto {
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [dataRefreshKey, setDataRefreshKey] = useState(0);
-  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'more'>('assistant');
+  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'notifications' | 'more'>('assistant');
+  const [dashPeriod, setDashPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'>('daily');
   const [txSubTab, setTxSubTab] = useState<'sales' | 'purchases' | 'expenses' | 'payments'>('sales');
   const [moreSubTab, setMoreSubTab] = useState<'reports' | 'parties' | 'team'>('reports');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -114,14 +116,14 @@ export default function HomePage() {
 
   useEffect(() => {
     if (shop && hasPermission(role, 'REPORTS_PROFIT_READ')) {
-      fetch('/api/reports?period=daily', { cache: 'no-store' })
+      fetch(`/api/reports?period=${dashPeriod}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (d) setDashReport(d);
         })
         .catch(() => {});
     }
-  }, [activeTab, shop, role, dataRefreshKey]);
+  }, [activeTab, dashPeriod, shop, role, dataRefreshKey]);
 
   const loadState = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -454,6 +456,7 @@ export default function HomePage() {
             { label: 'Customers & Suppliers', icon: <Users className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'parties', onClick: () => { setActiveTab('more'); setMoreSubTab('parties'); } },
             { label: 'Payments & Dues', icon: <Receipt className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'payments', onClick: () => { setActiveTab('transactions'); setTxSubTab('payments'); } },
             { label: 'Reports & GST', icon: <BarChart3 className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'reports', onClick: () => { setActiveTab('more'); setMoreSubTab('reports'); } },
+            { label: 'Notifications', icon: <Bell className="w-4 h-4" />, active: activeTab === 'notifications', onClick: () => setActiveTab('notifications') },
             { label: 'Settings & Team', icon: <ShieldCheck className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'team', onClick: () => { setActiveTab('more'); setMoreSubTab('team'); } },
           ].map((item) => (
             <button
@@ -488,24 +491,48 @@ export default function HomePage() {
 
           {activeTab === 'dashboard' && (
             <section className="space-y-4">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-between">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-base font-bold">{shop.name} — Today&apos;s Snapshot</h1>
+                  <h1 className="text-base font-bold">{shop.name} — Business Snapshot</h1>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Tap any card to open its detailed report or ledger.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('more');
-                    setMoreSubTab('reports');
-                  }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
-                >
-                  <BarChart3 className="w-4 h-4" />
-                  Full Reports
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'daily', label: 'Today' },
+                      { id: 'weekly', label: 'Weekly' },
+                      { id: 'monthly', label: 'Monthly' },
+                      { id: 'quarterly', label: 'Quarterly' },
+                      { id: 'yearly', label: 'Annually' },
+                    ] as const
+                  ).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setDashPeriod(p.id)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
+                        dashPeriod === p.id
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('more');
+                      setMoreSubTab('reports');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <BarChart3 className="w-4 h-4" />
+                    Full Reports
+                  </button>
+                </div>
               </div>
 
               {!canViewReports ? (
@@ -762,6 +789,37 @@ export default function HomePage() {
               role={role}
               onAuditRefresh={handleAssistantDataChanged}
             />
+          )}
+
+          {activeTab === 'notifications' && (
+            <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold">Notifications &amp; Business Alerts</h2>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">Live Shop Status</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('inventory')}
+                  className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-left space-y-1 hover:border-amber-400"
+                >
+                  <p className="font-bold text-amber-900 dark:text-amber-200">Low Stock / Out of Stock / Expiry</p>
+                  <p className="text-amber-800 dark:text-amber-300">
+                    Review products needing reorder or approaching expiry in Inventory →
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('transactions'); setTxSubTab('payments'); }}
+                  className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-left space-y-1 hover:border-blue-400"
+                >
+                  <p className="font-bold text-blue-900 dark:text-blue-200">Customer &amp; Supplier Payment Dues</p>
+                  <p className="text-blue-800 dark:text-blue-300">
+                    Receivables: {formatINR(BigInt(dashReport?.balances?.customerReceivablesSubledgerPaise ?? '0'))} • Payables: {formatINR(BigInt(dashReport?.balances?.supplierPayablesSubledgerPaise ?? '0'))} →
+                  </p>
+                </button>
+              </div>
+            </section>
           )}
 
           {activeTab === 'more' && (

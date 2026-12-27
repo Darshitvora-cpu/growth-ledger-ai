@@ -23,6 +23,7 @@ interface ProductDto {
   openingStockMilli: string;
   currentStockMilli: string;
   minStockMilli: string;
+  nearestExpiryDate?: string | null;
   alertStatus: 'OUT_OF_STOCK' | 'LOW_STOCK' | 'IN_STOCK';
 }
 
@@ -676,6 +677,7 @@ export default function ProductCatalogueSection({
                 <th className="py-2 pr-3 font-semibold text-right">Selling</th>
                 <th className="py-2 pr-3 font-semibold text-right">Stock</th>
                 {canSeeCost && <th className="py-2 pr-3 font-semibold text-right">Stock Value (₹)</th>}
+                <th className="py-2 pr-3 font-semibold">Expiry</th>
                 <th className="py-2 pr-3 font-semibold">Status</th>
                 {canManage && <th className="py-2 font-semibold text-right">Action</th>}
               </tr>
@@ -732,6 +734,9 @@ export default function ProductCatalogueSection({
                         : '—'}
                     </td>
                   )}
+                  <td className="py-2.5 pr-3 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                    {p.nearestExpiryDate ? p.nearestExpiryDate.slice(0, 10) : '—'}
+                  </td>
                   <td className="py-2.5 pr-3">
                     {p.alertStatus === 'OUT_OF_STOCK' ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-semibold">
