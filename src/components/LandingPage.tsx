@@ -294,9 +294,17 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
         <div className="max-w-6xl mx-auto px-4 space-y-6">
           <h2 className="text-2xl font-bold">How It Works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            {STEPS.map((s) => (
-              <div key={s.step} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
-                <span className="font-mono text-xs font-bold text-[#2563EB] dark:text-blue-400">STEP {s.step}</span>
+            {STEPS.map((s, idx) => (
+              <div key={s.step} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2 hover:border-blue-500 transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#2563EB] dark:text-blue-400">STEP {s.step}</span>
+                  <span className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center motion-safe:animate-pulse">
+                    {idx === 0 && <Mic className="w-4 h-4" />}
+                    {idx === 1 && <Sparkles className="w-4 h-4" />}
+                    {idx === 2 && <CheckCircle2 className="w-4 h-4" />}
+                    {idx === 3 && <TrendingUp className="w-4 h-4" />}
+                  </span>
+                </div>
                 <p className="font-bold text-sm">{s.title}</p>
                 <p className="text-slate-600 dark:text-slate-400">{s.desc}</p>
               </div>
