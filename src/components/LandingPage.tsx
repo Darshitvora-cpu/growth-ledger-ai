@@ -444,10 +444,44 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
         </div>
       </section>
 
-      {/* Watch Demo — Auto-Playing Shopkeeper Walkthrough */}
+      {/* Watch Demo — Auto-Playing Shopkeeper Walkthrough + Desktop/Mobile Mockup */}
       <section id="watch-demo" className="max-w-6xl mx-auto px-4 pb-12">
-        <div className="rounded-2xl bg-slate-900 text-white border border-slate-800 p-6 space-y-4 shadow-lg">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-2xl bg-slate-900 text-white border border-slate-800 p-6 space-y-5 shadow-lg">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-5 flex items-center gap-4">
+              <svg viewBox="0 0 120 130" className="w-24 h-28 shrink-0" fill="none" aria-hidden="true">
+                <circle cx="52" cy="46" r="18" fill="#FDBA74" />
+                <path d="M32 40 C32 22, 72 22, 72 40 Z" fill="#DC2626" />
+                <path d="M44 52 Q52 58 60 52" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+                <path d="M24 126 C24 88, 80 88, 80 126" fill="#2563EB" />
+                <path d="M76 92 L106 72" stroke="#FDBA74" strokeWidth="7" strokeLinecap="round" />
+              </svg>
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                  Desktop + Mobile Sync
+                </span>
+                <h3 className="text-lg font-bold leading-snug">
+                  Business hua aur bhi easy with Growth Ledger AI
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Manage Digital Khata, GST Billing &amp; Stock from your phone or counter PC.
+                </p>
+              </div>
+            </div>
+            <div className="lg:col-span-7 grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                <p className="text-[10px] font-mono text-blue-400">DESKTOP DASHBOARD</p>
+                <p className="font-bold">You&apos;ll Get: ₹13,480</p>
+                <p className="text-slate-400">You&apos;ll Give: ₹2,340 • Stock: ₹94,200</p>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                <p className="text-[10px] font-mono text-emerald-400">MOBILE KHATA</p>
+                <p className="font-bold">Ramesh • ₹3,000 Due</p>
+                <p className="text-slate-400">Tap WhatsApp → Remind in 1 click</p>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                 Interactive Shopkeeper Walkthrough
