@@ -468,17 +468,12 @@ export default function LandingPage({ onSelectAuth, authCard }: LandingPageProps
                 </p>
               </div>
             </div>
-            <div className="lg:col-span-7 grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <p className="text-[10px] font-mono text-blue-400">DESKTOP DASHBOARD</p>
-                <p className="font-bold">You&apos;ll Get: ₹13,480</p>
-                <p className="text-slate-400">You&apos;ll Give: ₹2,340 • Stock: ₹94,200</p>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <p className="text-[10px] font-mono text-emerald-400">MOBILE KHATA</p>
-                <p className="font-bold">Ramesh • ₹3,000 Due</p>
-                <p className="text-slate-400">Tap WhatsApp → Remind in 1 click</p>
-              </div>
+            <div className="lg:col-span-7">
+              <img
+                src="/hero-showcase.jpg"
+                alt="Growth Ledger AI Desktop and Mobile Shopkeeper Showcase"
+                className="w-full rounded-xl border border-slate-800 shadow-md object-cover"
+              />
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
