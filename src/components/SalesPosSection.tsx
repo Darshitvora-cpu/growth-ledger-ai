@@ -199,6 +199,7 @@ export default function SalesPosSection({
   const [barcodeInput, setBarcodeInput] = useState('');
   const [scannerOpen, setScannerOpen] = useState(false);
   const [fCustomerId, setFCustomerId] = useState('');
+  const [saleMode, setSaleMode] = useState<'RETAIL' | 'WHOLESALE'>('RETAIL');
   const [fCustomerName, setFCustomerName] = useState('');
   const [fCustomerMobile, setFCustomerMobile] = useState('');
   const [fPlaceOfSupply, setFPlaceOfSupply] = useState(shopState);
@@ -566,6 +567,24 @@ export default function SalesPosSection({
             >
               Add Barcode
             </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Sale Type:</span>
+            {(['RETAIL', 'WHOLESALE'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setSaleMode(m)}
+                className={`px-3 py-1 rounded-lg text-[11px] font-semibold border ${
+                  saleMode === m
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {m === 'RETAIL' ? 'Retail' : 'Wholesale'}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
