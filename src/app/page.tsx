@@ -63,7 +63,7 @@ interface AuditDto {
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [dataRefreshKey, setDataRefreshKey] = useState(0);
-  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'notifications' | 'governance' | 'more'>('assistant');
+  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'transactions' | 'inventory' | 'notifications' | 'governance' | 'architecture' | 'more'>('assistant');
   const [dashPeriod, setDashPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'>('daily');
   const [txSubTab, setTxSubTab] = useState<'sales' | 'purchases' | 'expenses' | 'payments'>('sales');
   const [moreSubTab, setMoreSubTab] = useState<'reports' | 'parties' | 'team'>('reports');
@@ -458,6 +458,7 @@ export default function HomePage() {
             { label: 'Reports & GST', icon: <BarChart3 className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'reports', onClick: () => { setActiveTab('more'); setMoreSubTab('reports'); } },
             { label: 'Notifications', icon: <Bell className="w-4 h-4" />, active: activeTab === 'notifications', onClick: () => setActiveTab('notifications') },
             { label: 'Agent & Cost Governance', icon: <ShieldCheck className="w-4 h-4" />, active: activeTab === 'governance', onClick: () => setActiveTab('governance') },
+            { label: 'System Architecture', icon: <LayoutDashboard className="w-4 h-4" />, active: activeTab === 'architecture', onClick: () => setActiveTab('architecture') },
             { label: 'Settings & Team', icon: <ShieldCheck className="w-4 h-4" />, active: activeTab === 'more' && moreSubTab === 'team', onClick: () => { setActiveTab('more'); setMoreSubTab('team'); } },
           ].map((item) => (
             <button
@@ -790,6 +791,76 @@ export default function HomePage() {
               role={role}
               onAuditRefresh={handleAssistantDataChanged}
             />
+          )}
+
+          {activeTab === 'architecture' && (
+            <section className="space-y-4 text-xs">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+                <h2 className="text-sm font-bold">Growth Ledger AI — System Architecture Tree</h2>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  End-to-end multi-tenant SaaS topology, deterministic accounting core, and single-model AI orchestration.
+                </p>
+              </div>
+
+              <div className="bg-slate-950 text-slate-100 border border-slate-800 rounded-xl p-4 font-mono text-[11px] overflow-x-auto leading-relaxed">
+                <pre>{`Growth Ledger AI (Next.js 15 App Router + TypeScript)
+├── 1. Presentation & Edge Layer (React 19 + Tailwind CSS)
+│   ├── Public SaaS Landing (LandingPage.tsx) ──► Hero Robot, Watch Demo, Pricing, Auth
+│   ├── Authenticated Shell (page.tsx) ──► 10-Module Sidebar + 5-Tab Mobile Bottom Nav
+│   ├── Voice & Multilingual UI (VoiceAssistantSection.tsx) ──► Web Speech API STT/TTS + Text Fallback
+│   └── Hardware / Camera Bridge (BarcodeScannerModal.tsx) ──► BarcodeDetector API (EAN-13/8, UPC, Code-128)
+│
+├── 2. API Gateway, Auth & Multi-Tenant Security (src/app/api/*)
+│   ├── Session Auth (src/lib/auth.ts) ──► jose HS256 JWT in HttpOnly SameSite=Lax Cookies
+│   ├── Tenant Isolation ──► requireShopContext() enforces strict shopId row-level scoping
+│   ├── Server-Side RBAC (src/lib/permissions.ts) ──► OWNER, MANAGER, ACCOUNTANT, CASHIER, INVENTORY_STAFF
+│   └── Immutable Audit Trail (src/lib/audit.ts) ──► Transactional AuditLog writes on all mutations
+│
+├── 3. Deterministic Business & Accounting Core (src/lib/*)
+│   ├── Exact Arithmetic (src/lib/format.ts) ──► BigInt paise (100 = ₹1) & milli-units (1000 = 1.000)
+│   ├── 17-Account Double-Entry GL (accounting.ts) ──► Atomic $transaction; sum(debitPaise) === sum(creditPaise)
+│   ├── Inventory Valuation Engine (inventory.ts) ──► Lot-tracked FIFO & Weighted Average (InventoryLot)
+│   ├── GST Engine (gst.ts) ──► Intra-state CGST/SGST vs Inter-state IGST + ITC (1300) / Output (2100)
+│   └── Domain Services (services/*) ──► Sales, Purchases, Expenses, Payments, Advance Allocation, Reports
+│
+├── 4. AI & Voice Orchestration Layer (src/lib/assistant/*)
+│   ├── Ingress & Language Detection (languages.ts) ──► Unicode script + Romanized Hinglish/Gujlish routing
+│   ├── Deterministic Intent Router (intent.ts) ──► Tier A zero-cost fast-path (BIZ-01..BIZ-13)
+│   ├── Grounded Entity Resolution (service.ts) ──► Case-insensitive shopId-scoped SKU/Barcode/Party lookup
+│   └── Human-in-the-Loop (HITL) Gate ──► Persists AssistantDraft (requiresConfirmation: true) before commit
+│
+└── 5. Persistence & Cloud Infrastructure
+    ├── Prisma ORM (v6.x) ──► Dual-schema: SQLite (dev.db) + PostgreSQL (schema.postgresql.prisma)
+    ├── Neon Serverless Postgres ──► Pooled (DATABASE_URL) + Direct unpooled (DATABASE_URL_UNPOOLED)
+    └── Vercel Serverless Runtime ──► Preview & Production CI/CD via GitHub (vercel.json)`}</pre>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  {
+                    title: '1. Presentation & Edge Layer',
+                    body: 'Built on Next.js 15 App Router with React 19 client hydration and Tailwind CSS utility tokens. Uses Web Speech API (SpeechRecognition / speechSynthesis) with automatic text fallback, plus native BarcodeDetector camera streaming with manual entry fallback.',
+                  },
+                  {
+                    title: '2. API Gateway & Multi-Tenant RBAC',
+                    body: 'Stateless jose JWT authentication stored in HttpOnly cookies. Every Route Handler invokes requireShopContext() to bind queries to the authenticated shopId and enforce granular RBAC permissions before touching Prisma.',
+                  },
+                  {
+                    title: '3. Deterministic Accounting & Inventory Core',
+                    body: 'Zero floating-point currency math: all monetary values use BigInt paise and quantities use BigInt milli-units. Every financial mutation executes inside an atomic prisma.$transaction, posting balanced JournalEntry/JournalLine rows and updating InventoryLot/StockMovement records.',
+                  },
+                  {
+                    title: '4. Single-Model AI & HITL Safety',
+                    body: '13 logical business-agent profiles (BIZ-01 to BIZ-13) share one deterministic/single-model router. AI never computes totals or writes directly to the ledger; it generates an AssistantDraft requiring explicit user confirmation.',
+                  },
+                ].map((card) => (
+                  <div key={card.title} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5">
+                    <h3 className="font-bold text-blue-600 dark:text-blue-400">{card.title}</h3>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{card.body}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
 
           {activeTab === 'governance' && (
