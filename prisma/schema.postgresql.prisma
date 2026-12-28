@@ -56,6 +56,9 @@ model Shop {
   recommendationRules ProductRecommendationRule[]
   recommendationEvents RecommendationEvent[]
   growthOffers        GrowthOffer[]
+  loyaltyLedgers      CustomerLoyaltyLedger[]
+  referrals           CustomerReferral[]
+  salesTargets        SalesTarget[]
 }
 
 model ShopMember {
@@ -780,4 +783,49 @@ model GrowthOffer {
   shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
 
   @@index([shopId, isActive])
+}
+
+model CustomerLoyaltyLedger {
+  id          String   @id @default(cuid())
+  shopId      String
+  partyId     String
+  pointsDelta Int
+  reason      String
+  referenceId String?
+  createdAt   DateTime @default(now())
+  shop        Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, referenceId])
+  @@index([shopId, partyId])
+}
+
+model CustomerReferral {
+  id              String   @id @default(cuid())
+  shopId          String
+  referrerPartyId String
+  referredName    String
+  referredMobile  String
+  referralCode    String
+  rewardPoints    Int      @default(50)
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  shop            Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, referralCode])
+  @@index([shopId, referrerPartyId])
+}
+
+model SalesTarget {
+  id                 String   @id @default(cuid())
+  shopId             String
+  period             String
+  periodKey          String
+  revenueTargetPaise BigInt
+  profitTargetPaise  BigInt   @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  shop               Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, period, periodKey])
+  @@index([shopId, period])
 }

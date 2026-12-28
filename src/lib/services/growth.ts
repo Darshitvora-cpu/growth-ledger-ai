@@ -366,3 +366,113 @@ export async function getGrowthOverviewForShop(shopId: string) {
     customerInsights,
   };
 }
+
+export async function recordLoyaltyPointsForShop(input: {
+  shopId: string;
+  actorUserId: string;
+  partyId: string;
+  pointsDelta: number;
+  reason: string;
+  referenceId?: string;
+}) {
+  if (input.pointsDelta === 0) {
+    throw new GrowthError('Points delta must be non-zero.');
+  }
+  if (input.referenceId) {
+    const dup = await prisma.customerLoyaltyLedger.findFirst({
+      where: { shopId: input.shopId, referenceId: input.referenceId },
+    });
+    if (dup) {
+      throw new GrowthError('Duplicate loyalty points transaction prevented.', 409);
+    }
+  }
+  const entry = await prisma.customerLoyaltyLedger.create({
+    data: {
+      shopId: input.shopId,
+      partyId: input.partyId,
+      pointsDelta: input.pointsDelta,
+      reason: input.reason.trim(),
+      referenceId: input.referenceId ?? null,
+    },
+  });
+  await recordAuditLog({
+    shopId: input.shopId,
+    actorUserId: input.actorUserId,
+    action: 'GROWTH_LOYALTY_RECORDED',
+    entityType: 'CustomerLoyaltyLedger',
+    entityId: entry.id,
+    details: { partyId: input.partyId, pointsDelta: input.pointsDelta },
+  });
+  return entry;
+}
+
+export async function createReferralForShop(input: {
+  shopId: string;
+  actorUserId: string;
+  referrerPartyId: string;
+  referredName: string;
+  referredMobile: string;
+  rewardPoints?: number;
+}) {
+  const code = `REF-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const referral = await prisma.customerReferral.create({
+    data: {
+      shopId: input.shopId,
+      referrerPartyId: input.referrerPartyId,
+      referredName: input.referredName.trim(),
+      referredMobile: input.referredMobile.trim(),
+      referralCode: code,
+      rewardPoints: input.rewardPoints ?? 50,
+    },
+  });
+  await recordAuditLog({
+    shopId: input.shopId,
+    actorUserId: input.actorUserId,
+    action: 'GROWTH_REFERRAL_CREATED',
+    entityType: 'CustomerReferral',
+    entityId: referral.id,
+    details: { referralCode: code, referrerPartyId: input.referrerPartyId },
+  });
+  return referral;
+}
+
+export async function upsertSalesTargetForShop(input: {
+  shopId: string;
+  actorUserId: string;
+  period: 'DAILY' | 'WEEKLY' | 'MONTHLY';
+  periodKey: string;
+  revenueTargetPaise: string;
+  profitTargetPaise?: string;
+}) {
+  const rev = BigInt(input.revenueTargetPaise);
+  const prof = BigInt(input.profitTargetPaise ?? '0');
+  if (rev <= 0n) {
+    throw new GrowthError('Revenue target must be greater than zero.');
+  }
+  const target = await prisma.salesTarget.upsert({
+    where: {
+      shopId_period_periodKey: {
+        shopId: input.shopId,
+        period: input.period,
+        periodKey: input.periodKey,
+      },
+    },
+    update: { revenueTargetPaise: rev, profitTargetPaise: prof },
+    create: {
+      shopId: input.shopId,
+      period: input.period,
+      periodKey: input.periodKey,
+      revenueTargetPaise: rev,
+      profitTargetPaise: prof,
+    },
+  });
+  await recordAuditLog({
+    shopId: input.shopId,
+    actorUserId: input.actorUserId,
+    action: 'GROWTH_TARGET_SAVED',
+    entityType: 'SalesTarget',
+    entityId: target.id,
+    details: { period: input.period, periodKey: input.periodKey },
+  });
+  return target;
+}
