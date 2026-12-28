@@ -52,6 +52,9 @@ model Shop {
   staffEmployees      StaffEmployee[]
   staffPayments       StaffPayment[]
   expenseBudgets      ExpenseBudget[]
+  recommendationRules ProductRecommendationRule[]
+  recommendationEvents RecommendationEvent[]
+  growthOffers        GrowthOffer[]
 }
 
 model ShopMember {
@@ -726,4 +729,54 @@ model ExpenseBudget {
 
   @@unique([shopId, month, category])
   @@index([shopId, month])
+}
+
+model ProductRecommendationRule {
+  id              String   @id @default(cuid())
+  shopId          String
+  sourceProductId String
+  targetProductId String
+  ruleType        String   // CROSS_SELL | UP_SELL
+  priority        Int      @default(1)
+  confidencePct   Int      @default(80)
+  reason          String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  shop            Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, sourceProductId, targetProductId, ruleType])
+  @@index([shopId, sourceProductId])
+}
+
+model RecommendationEvent {
+  id                     String   @id @default(cuid())
+  shopId                 String
+  sourceProductId        String?
+  targetProductId        String
+  salesInvoiceId         String?
+  ruleType               String   // CROSS_SELL | UP_SELL
+  outcome                String   // ACCEPTED | DISMISSED
+  incrementalRevenuePaise BigInt  @default(0)
+  incrementalProfitPaise  BigInt  @default(0)
+  createdAt              DateTime @default(now())
+  shop                   Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, createdAt])
+  @@index([shopId, outcome])
+}
+
+model GrowthOffer {
+  id           String   @id @default(cuid())
+  shopId       String
+  title        String
+  offerType    String   // BUNDLE | BUY_X_GET_Y | QUANTITY_DISCOUNT | CATEGORY | LOYALTY
+  discountPct  Int      @default(0)
+  minMarginPct Int      @default(5)
+  startDate    DateTime @default(now())
+  endDate      DateTime?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, isActive])
 }

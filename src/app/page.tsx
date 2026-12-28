@@ -29,6 +29,7 @@ import ReportsSection from '@/components/ReportsSection';
 import VoiceAssistantSection from '@/components/VoiceAssistantSection';
 import LandingPage from '@/components/LandingPage';
 import PmsSection from '@/components/PmsSection';
+import GrowthEngineSection from '@/components/GrowthEngineSection';
 
 interface UserDto {
   id: string;
@@ -64,7 +65,7 @@ interface AuditDto {
 export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [dataRefreshKey, setDataRefreshKey] = useState(0);
-  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'pms' | 'transactions' | 'inventory' | 'notifications' | 'governance' | 'architecture' | 'more'>('assistant');
+  const [activeTab, setActiveTab] = useState<'assistant' | 'dashboard' | 'pms' | 'growth' | 'transactions' | 'inventory' | 'notifications' | 'governance' | 'architecture' | 'more'>('assistant');
   const [dashPeriod, setDashPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'>('daily');
   const [txSubTab, setTxSubTab] = useState<'sales' | 'purchases' | 'expenses' | 'payments'>('sales');
   const [moreSubTab, setMoreSubTab] = useState<'reports' | 'parties' | 'team'>('reports');
@@ -451,6 +452,7 @@ export default function HomePage() {
             { label: 'AI Assistant', icon: <Mic className="w-4 h-4" />, active: activeTab === 'assistant', onClick: () => setActiveTab('assistant') },
             { label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" />, active: activeTab === 'dashboard', onClick: () => setActiveTab('dashboard') },
             { label: 'Profit Management (PMS)', icon: <BarChart3 className="w-4 h-4" />, active: activeTab === 'pms', onClick: () => setActiveTab('pms') },
+            { label: 'Sales Growth Engine', icon: <LayoutDashboard className="w-4 h-4" />, active: activeTab === 'growth', onClick: () => setActiveTab('growth') },
             { label: 'Sales & Billing', icon: <Receipt className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'sales', onClick: () => { setActiveTab('transactions'); setTxSubTab('sales'); } },
             { label: 'Purchases', icon: <Package className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'purchases', onClick: () => { setActiveTab('transactions'); setTxSubTab('purchases'); } },
             { label: 'Expenses', icon: <Receipt className="w-4 h-4" />, active: activeTab === 'transactions' && txSubTab === 'expenses', onClick: () => { setActiveTab('transactions'); setTxSubTab('expenses'); } },
@@ -490,6 +492,15 @@ export default function HomePage() {
             <VoiceAssistantSection
               defaultLanguage={language || shop.language}
               onDataChanged={handleAssistantDataChanged}
+            />
+          )}
+
+          {activeTab === 'growth' && (
+            <GrowthEngineSection
+              key={`growth-${dataRefreshKey}`}
+              shopId={shop.id}
+              role={role}
+              onOpenAssistant={() => setActiveTab('assistant')}
             />
           )}
 
