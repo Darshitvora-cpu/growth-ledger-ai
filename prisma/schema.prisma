@@ -49,6 +49,9 @@ model Shop {
   expenses            Expense[]
   partyPayments       PartyPayment[]
   assistantDrafts     AssistantDraft[]
+  staffEmployees      StaffEmployee[]
+  staffPayments       StaffPayment[]
+  expenseBudgets      ExpenseBudget[]
 }
 
 model ShopMember {
@@ -668,4 +671,59 @@ model AssistantDraft {
   @@unique([shopId, idempotencyKey])
   @@index([shopId, status, createdAt])
   @@index([shopId, createdByUserId])
+}
+
+model StaffEmployee {
+  id                 String         @id @default(cuid())
+  shopId             String
+  employeeCode       String
+  fullName           String
+  designation        String
+  department         String         @default("Operations")
+  joiningDate        DateTime       @default(now())
+  monthlySalaryPaise BigInt
+  paymentFrequency   String         @default("MONTHLY")
+  isActive           Boolean        @default(true)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  shop               Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  payments           StaffPayment[]
+
+  @@unique([shopId, employeeCode])
+  @@index([shopId, isActive])
+}
+
+model StaffPayment {
+  id                    String        @id @default(cuid())
+  shopId                String
+  employeeId            String
+  paymentType           String        // SALARY | ADVANCE | REIMBURSEMENT | INCENTIVE | OVERTIME
+  amountPaise           BigInt
+  recoveredAdvancePaise BigInt        @default(0)
+  paymentMethod         String        // CASH | BANK
+  paymentDate           DateTime      @default(now())
+  notes                 String?
+  journalEntryId        String?
+  status                String        @default("POSTED")
+  createdAt             DateTime      @default(now())
+  shop                  Shop          @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  employee              StaffEmployee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, paymentDate])
+  @@index([shopId, employeeId])
+}
+
+model ExpenseBudget {
+  id                String   @id @default(cuid())
+  shopId            String
+  month             String   // YYYY-MM
+  category          String
+  budgetPaise       BigInt
+  alertThresholdPct Int      @default(80)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  shop              Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, month, category])
+  @@index([shopId, month])
 }
