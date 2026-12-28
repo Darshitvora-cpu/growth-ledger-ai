@@ -287,10 +287,10 @@ export default function HomePage() {
   }
   if (!shop) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <form
           onSubmit={handleCreateShop}
-          className="w-full max-w-lg bg-white border border-slate-200 rounded-xl p-6 flex flex-col gap-4 shadow-sm text-xs"
+          className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col gap-4 shadow-sm text-xs"
         >
           <div>
             <h1 className="text-lg font-bold">Set Up Your Shop</h1>
@@ -309,7 +309,7 @@ export default function HomePage() {
             placeholder="Shop Name (e.g. Shree General Store)"
             value={shopName}
             onChange={(e) => setShopName(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2.5"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2.5"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -318,7 +318,7 @@ export default function HomePage() {
               placeholder="Category (e.g. Grocery & Kirana)"
               value={shopCategory}
               onChange={(e) => setShopCategory(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2.5"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2.5"
             />
             <input
               type="text"
@@ -326,14 +326,14 @@ export default function HomePage() {
               placeholder="State (e.g. Maharashtra)"
               value={shopState}
               onChange={(e) => setShopState(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2.5"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2.5"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select
               value={costingMethod}
               onChange={(e) => setCostingMethod(e.target.value as 'FIFO' | 'WEIGHTED_AVERAGE')}
-              className="rounded-lg border border-slate-300 px-3 py-2.5"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2.5"
             >
               <option value="FIFO">Inventory Policy: FIFO</option>
               <option value="WEIGHTED_AVERAGE">Inventory Policy: Weighted Average</option>
