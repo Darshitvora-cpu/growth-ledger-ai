@@ -210,6 +210,41 @@ export default function ReportsSection({ shopId, role }: { shopId: string; role:
             </div>
           </div>
 
+          {/* Balance Sheet Summary */}
+          {(() => {
+            const cash = BigInt(report.balances.cashBalancePaise);
+            const bank = BigInt(report.balances.bankBalancePaise);
+            const ar = BigInt(report.balances.customerReceivablesSubledgerPaise);
+            const inv = BigInt(report.inventoryValuation.glValuePaise);
+            const totalAssets = cash + bank + ar + inv;
+            const ap = BigInt(report.balances.supplierPayablesSubledgerPaise);
+            const gstPay = BigInt(report.gstSummary.cumulativeNetGstPayablePaise);
+            const totalLiabilities = ap + (gstPay > 0n ? gstPay : 0n);
+            const netEquity = totalAssets - totalLiabilities;
+            return (
+              <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold">Balance Sheet Snapshot</h3>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">Assets = Liabilities + Equity</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <p className="text-slate-500 dark:text-slate-400">Total Assets (Cash+Bank+AR+Inv)</p>
+                    <p className="font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">{formatINR(totalAssets)}</p>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <p className="text-slate-500 dark:text-slate-400">Total Liabilities (AP+GST)</p>
+                    <p className="font-bold font-mono tabular-nums text-amber-700 dark:text-amber-400">{formatINR(totalLiabilities)}</p>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <p className="text-slate-500 dark:text-slate-400">Net Equity / Capital</p>
+                    <p className="font-bold font-mono tabular-nums text-blue-700 dark:text-blue-400">{formatINR(netEquity)}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {report.expenseBreakdown.length > 0 && (
             <div className="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
               <table className="w-full text-left border-collapse text-[11px]">
