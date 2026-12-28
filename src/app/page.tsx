@@ -829,7 +829,9 @@ export default function HomePage() {
                 <pre>{`Growth Ledger AI (Next.js 15 App Router + TypeScript)
 ├── 1. Presentation & Edge Layer (React 19 + Tailwind CSS)
 │   ├── Public SaaS Landing (LandingPage.tsx) ──► Hero Robot, Watch Demo, Pricing, Auth
-│   ├── Authenticated Shell (page.tsx) ──► 10-Module Sidebar + 5-Tab Mobile Bottom Nav
+│   ├── Authenticated Shell (page.tsx) ──► 12-Module Sidebar + 5-Tab Mobile Bottom Nav
+│   ├── Profit Management (PmsSection.tsx) ──► Staff Payroll, Advances, Budgets (80/90/100% Alerts)
+│   ├── Sales Growth Engine (GrowthEngineSection.tsx) ──► Cross-Sell, Up-Sell, Reorder & Offers
 │   ├── Voice & Multilingual UI (VoiceAssistantSection.tsx) ──► Web Speech API STT/TTS + Text Fallback
 │   └── Hardware / Camera Bridge (BarcodeScannerModal.tsx) ──► BarcodeDetector API (EAN-13/8, UPC, Code-128)
 │
@@ -844,6 +846,8 @@ export default function HomePage() {
 │   ├── 17-Account Double-Entry GL (accounting.ts) ──► Atomic $transaction; sum(debitPaise) === sum(creditPaise)
 │   ├── Inventory Valuation Engine (inventory.ts) ──► Lot-tracked FIFO & Weighted Average (InventoryLot)
 │   ├── GST Engine (gst.ts) ──► Intra-state CGST/SGST vs Inter-state IGST + ITC (1300) / Output (2100)
+│   ├── PMS & Payroll Engine (services/pms.ts) ──► StaffEmployee, StaffPayment, ExpenseBudget
+│   ├── Growth Intelligence (services/growth.ts) ──► Co-occurrence, Margin Up-Sell, Customer Segments
 │   └── Domain Services (services/*) ──► Sales, Purchases, Expenses, Payments, Advance Allocation, Reports
 │
 ├── 4. AI & Voice Orchestration Layer (src/lib/assistant/*)
