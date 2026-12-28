@@ -915,6 +915,45 @@ export default function HomePage() {
               </div>
 
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold">Core Inventory &amp; EOM Closure Reconciliation Bridge</h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Reads transaction-level Inventory, COGS &amp; Expense allocations for month-end ledger closure.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('more');
+                      setMoreSubTab('reports');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700"
+                  >
+                    Open EOM Reports →
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-500 dark:text-slate-400 block">Core Inventory Sync</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">Connected (Live Prisma)</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-500 dark:text-slate-400 block">Expense &amp; Cost Allocation</span>
+                    <span className="font-mono font-bold">
+                      {formatINR(BigInt(dashReport?.profitAndLoss?.operatingExpensesPaise ?? '0'))}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-500 dark:text-slate-400 block">Stock Subledger Value</span>
+                    <span className="font-mono font-bold">
+                      {formatINR(BigInt(dashReport?.inventoryValuation?.subledgerValuePaise ?? '0'))}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
                 <h3 className="text-xs font-bold">Recent Operation Audit Trail ({auditLogs.length})</h3>
                 {auditLogs.length === 0 ? (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">No recent operations recorded yet.</p>
