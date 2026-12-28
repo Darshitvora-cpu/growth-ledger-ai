@@ -341,7 +341,7 @@ export default function HomePage() {
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2.5"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2.5"
             >
               <option value="hi">Preferred Voice: Hindi / Hinglish</option>
               <option value="en">Preferred Voice: English</option>
@@ -358,7 +358,7 @@ export default function HomePage() {
             placeholder="GSTIN (optional, 15 characters)"
             value={gstin}
             onChange={(e) => setGstin(e.target.value.toUpperCase())}
-            className="rounded-lg border border-slate-300 px-3 py-2.5 font-mono uppercase"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2.5 font-mono uppercase"
           />
           <button
             type="submit"
