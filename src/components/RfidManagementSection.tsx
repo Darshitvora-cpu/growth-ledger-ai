@@ -44,6 +44,37 @@ export default function RfidManagementSection({
   const [devName, setDevName] = useState('');
   const [devBrand, setDevBrand] = useState('');
   const [devConn, setDevConn] = useState<'BLUETOOTH' | 'USB'>('BLUETOOTH');
+  const [deviceStatusMsg, setDeviceStatusMsg] = useState('');
+
+  async function handleDiscoverHardware(type: 'BLUETOOTH' | 'USB') {
+    setError('');
+    setDeviceStatusMsg('');
+    if (type === 'BLUETOOTH') {
+      const nav = navigator as Navigator & { bluetooth?: { requestDevice: (opts: unknown) => Promise<{ name?: string }> } };
+      if (!nav.bluetooth) {
+        setError('Web Bluetooth is not supported in this browser, or Identium ID-SL15 requires the Android companion bridge.');
+        return;
+      }
+      try {
+        const dev = await nav.bluetooth.requestDevice({ acceptAllDevices: true });
+        setDeviceStatusMsg(`Discovered Bluetooth device: ${dev.name || 'Unnamed Reader'}`);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Bluetooth discovery cancelled or failed.');
+      }
+    } else {
+      const nav = navigator as Navigator & { usb?: { requestDevice: (opts: unknown) => Promise<{ productName?: string }> } };
+      if (!nav.usb) {
+        setError('WebUSB is not supported in this browser.');
+        return;
+      }
+      try {
+        const dev = await nav.usb.requestDevice({ filters: [] });
+        setDeviceStatusMsg(`Discovered USB device: ${dev.productName || 'USB Reader'}`);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'USB discovery cancelled or failed.');
+      }
+    }
+  }
 
   const [tagProductId, setTagProductId] = useState('');
   const [tagEpc, setTagEpc] = useState('');
@@ -146,9 +177,18 @@ export default function RfidManagementSection({
                 <option value="USB">USB</option>
               </select>
             </div>
-            <button type="submit" disabled={busy} className="px-3 py-1.5 rounded bg-blue-600 text-white font-semibold inline-flex items-center gap-1">
-              <Plus className="w-3.5 h-3.5" /> Add Reader
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" disabled={busy} className="px-3 py-1.5 rounded bg-blue-600 text-white font-semibold inline-flex items-center gap-1">
+                <Plus className="w-3.5 h-3.5" /> Register Reader
+              </button>
+              <button type="button" onClick={() => handleDiscoverHardware('BLUETOOTH')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 font-semibold">
+                Discover Bluetooth
+              </button>
+              <button type="button" onClick={() => handleDiscoverHardware('USB')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 font-semibold">
+                Discover USB
+              </button>
+            </div>
+            {deviceStatusMsg && <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">{deviceStatusMsg}</p>}
           </form>
 
           <form onSubmit={handleAddTag} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
