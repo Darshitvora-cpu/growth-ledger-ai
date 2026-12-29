@@ -59,6 +59,9 @@ model Shop {
   loyaltyLedgers      CustomerLoyaltyLedger[]
   referrals           CustomerReferral[]
   salesTargets        SalesTarget[]
+  rfidDevices         RfidDevice[]
+  rfidTags            RfidTag[]
+  rfidStockCounts     RfidStockCount[]
 }
 
 model ShopMember {
@@ -828,4 +831,51 @@ model SalesTarget {
 
   @@unique([shopId, period, periodKey])
   @@index([shopId, period])
+}
+model RfidDevice {
+  id           String   @id @default(cuid())
+  shopId       String
+  name         String
+  brand        String
+  connection   String   // BLUETOOTH | USB
+  band         String   @default("865-868 MHz")
+  status       String   @default("DISCONNECTED")
+  lastSeenAt   DateTime?
+  createdAt    DateTime @default(now())
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+}
+
+model RfidTag {
+  id           String   @id @default(cuid())
+  shopId       String
+  productId    String
+  epc          String
+  serialNumber String?
+  batchNumber  String?
+  status       String   @default("ACTIVE") // ACTIVE | INACTIVE | REPLACED
+  lastLocation String?
+  lastScannedAt DateTime?
+  createdAt    DateTime @default(now())
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, epc])
+  @@index([shopId, productId])
+}
+
+model RfidStockCount {
+  id             String   @id @default(cuid())
+  shopId         String
+  title          String
+  status         String   @default("DRAFT") // DRAFT | CONFIRMED
+  expectedCount  Int      @default(0)
+  detectedCount  Int      @default(0)
+  unknownCount   Int      @default(0)
+  createdByUserId String
+  confirmedAt    DateTime?
+  createdAt      DateTime @default(now())
+  shop           Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, status])
 }
