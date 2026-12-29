@@ -5,6 +5,7 @@ import { Package, Plus, Search, Tag, Pencil, AlertTriangle, CheckCircle2 } from 
 import { formatINR, formatQty } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
 import BarcodeScannerModal from '@/components/BarcodeScannerModal';
+import RfidManagementSection from '@/components/RfidManagementSection';
 import { GST_RATES, PRODUCT_UNITS } from '@/lib/validation';
 
 interface ProductDto {
@@ -80,6 +81,7 @@ export default function ProductCatalogueSection({
   const [pSku, setPSku] = useState('');
   const [pBarcode, setPBarcode] = useState('');
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [invView, setInvView] = useState<'catalogue' | 'rfid'>('catalogue');
   const [pUnit, setPUnit] = useState<string>('pcs');
   const [pPurchasePrice, setPPurchasePrice] = useState('');
   const [pSellingPrice, setPSellingPrice] = useState('');
@@ -323,7 +325,36 @@ export default function ProductCatalogueSection({
         )}
       </div>
 
-      {/* Clickable KPI Strip */}
+      <div className="flex gap-2 mb-3">
+        <button
+          type="button"
+          onClick={() => setInvView('catalogue')}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+            invView === 'catalogue'
+              ? 'bg-blue-600 text-white border-blue-600'
+              : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
+          }`}
+        >
+          Product Catalogue
+        </button>
+        <button
+          type="button"
+          onClick={() => setInvView('rfid')}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+            invView === 'rfid'
+              ? 'bg-blue-600 text-white border-blue-600'
+              : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
+          }`}
+        >
+          RFID Management
+        </button>
+      </div>
+
+      {invView === 'rfid' ? (
+        <RfidManagementSection shopId={shopId} products={products} canManage={canManage} />
+      ) : (
+        <>
+          {/* Clickable KPI Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
         <button
           type="button"
@@ -813,6 +844,8 @@ export default function ProductCatalogueSection({
             });
         }}
       />
+        </>
+      )}
     </section>
   );
 }
